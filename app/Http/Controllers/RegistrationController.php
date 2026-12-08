@@ -62,6 +62,13 @@ class RegistrationController extends Controller
             return redirect()->route('register');
         }
 
+        $validated = $request->validate([
+            'hobby' => ['required', 'string', 'in:Voetbal,Tennis,Golf,Wandelen,Lezen'],
+        ]);
+
+        $registration['hobby'] = $validated['hobby'];
+        $request->session()->put('registration', $registration);
+
         $user = $createNewUser->create($registration);
 
         Auth::guard('web')->login($user);
