@@ -5,15 +5,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+const props = defineProps({
+    name: String,
+    email: String,
+});
+
 const form = useForm({
-    name: '',
-    email: '',
+    name: props.name || '',
+    email: props.email || '',
     password: '',
     password_confirmation: '',
 });
 
 const submit = () => {
-    form.post('/register', {
+    form.post('/register/next', {
         onFinish: () => {
             form.reset('password', 'password_confirmation');
         },
@@ -117,7 +122,7 @@ const submit = () => {
                     :disabled="form.processing"
                 >
                     {{
-                        form.processing ? 'Account aanmaken...' : 'Registreren'
+                        form.processing ? 'Bezig...' : 'Volgende'
                     }}
                 </Button>
             </form>
