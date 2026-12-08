@@ -9,3 +9,10 @@ Route::inertia('/register', 'auth/Register')
 Route::inertia('/login', 'auth/Login')
     ->middleware('guest')
     ->name('login');
+
+Route::inertia('/dashboard', 'Dashboard')
+    ->middleware('auth')
+    ->name('dashboard');
+
+Route::inertia('/', 'Welcome')
+    ->name('Welcome');

@@ -1,6 +1,6 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp } from '@inertiajs/vue3'
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'Laravel'
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
@@ -8,12 +8,12 @@ void createInertiaApp({
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
                 if (shouldFocus.value !== false) {
-                    el.focus();
+                    el.focus()
                 }
             },
-        });
+        })
     },
     progress: {
         color: '#4B5563',
     },
-});
+})
