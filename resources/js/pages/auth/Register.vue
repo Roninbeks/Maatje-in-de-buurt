@@ -1,41 +1,35 @@
 <script setup>
-import { useForm, Head, Link } from '@inertiajs/vue3';
+import { useForm, Head, Link } from '@inertiajs/vue3'
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 
 const form = useForm({
     name: '',
     email: '',
     password: '',
     password_confirmation: '',
-});
+})
 
 const submit = () => {
     form.post('/register', {
         onFinish: () => {
-            form.reset('password', 'password_confirmation');
+            form.reset('password', 'password_confirmation')
         },
-    });
-};
+    })
+}
 </script>
 
 <template>
     <Head title="Registreren" />
 
     <div class="flex min-h-screen items-center justify-center bg-muted/40 px-4">
-        <div
-            class="w-full max-w-md space-y-6 rounded-xl border bg-background p-8 shadow-sm"
-        >
+        <div class="w-full max-w-md space-y-6 rounded-xl border bg-background p-8 shadow-sm">
             <div class="space-y-2 text-center">
-                <h1 class="text-2xl font-bold tracking-tight">
-                    Account aanmaken
-                </h1>
+                <h1 class="text-2xl font-bold tracking-tight">Account aanmaken</h1>
 
-                <p class="text-sm text-muted-foreground">
-                    Vul je gegevens in om te registreren.
-                </p>
+                <p class="text-sm text-muted-foreground">Vul je gegevens in om te registreren.</p>
             </div>
 
             <form @submit.prevent="submit" class="space-y-4">
@@ -70,10 +64,7 @@ const submit = () => {
                         :aria-invalid="!!form.errors.email"
                     />
 
-                    <p
-                        v-if="form.errors.email"
-                        class="text-sm text-destructive"
-                    >
+                    <p v-if="form.errors.email" class="text-sm text-destructive">
                         {{ form.errors.email }}
                     </p>
                 </div>
@@ -89,18 +80,13 @@ const submit = () => {
                         :aria-invalid="!!form.errors.password"
                     />
 
-                    <p
-                        v-if="form.errors.password"
-                        class="text-sm text-destructive"
-                    >
+                    <p v-if="form.errors.password" class="text-sm text-destructive">
                         {{ form.errors.password }}
                     </p>
                 </div>
 
                 <div class="space-y-2">
-                    <Label for="password_confirmation">
-                        Bevestig wachtwoord
-                    </Label>
+                    <Label for="password_confirmation"> Bevestig wachtwoord </Label>
 
                     <Input
                         id="password_confirmation"
@@ -111,14 +97,8 @@ const submit = () => {
                     />
                 </div>
 
-                <Button
-                    type="submit"
-                    class="w-full"
-                    :disabled="form.processing"
-                >
-                    {{
-                        form.processing ? 'Account aanmaken...' : 'Registreren'
-                    }}
+                <Button type="submit" class="w-full" :disabled="form.processing">
+                    {{ form.processing ? 'Account aanmaken...' : 'Registreren' }}
                 </Button>
             </form>
 
