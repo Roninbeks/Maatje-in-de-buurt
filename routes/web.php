@@ -9,3 +9,8 @@ Route::inertia('/register', 'auth/Register')
 Route::inertia('/login', 'auth/Login')
     ->middleware('guest')
     ->name('login');
+
+// Medewerkers
+Route::inertia('/colleagues', 'profile/Colleague')
+    ->middleware('auth')
+    ->name('colleagues.index');
