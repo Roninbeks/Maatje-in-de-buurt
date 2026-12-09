@@ -1,7 +1,20 @@
 <script setup>
 import DashboardLayout from '@/pages/ui/DashboardLayout.vue'
-import { usePage } from '@inertiajs/vue3'
+import { usePage, useForm } from '@inertiajs/vue3'
+import { Button } from '@/components/ui/button'
 
+const passwordForm = useForm({
+    current_password: '',
+    password: '',
+    password_confirmation: '',
+})
+
+const updatePassword = () => {
+    passwordForm.put('/user/password', {
+        onSuccess: () => passwordForm.reset(),
+        onError: (errors) => console.log(errors),
+    })
+}
 const page = usePage()
 
 defineOptions({
@@ -58,6 +71,59 @@ const user = page.props.auth.user
                     <Label for="email">E-mailadres</Label>
                     <Input id="email" :model-value="user.email" readonly />
                 </div>
+            </CardContent>
+        </Card>
+        <Card class="mx-auto w-full max-w-md">
+            <CardHeader>
+                <CardTitle>Wachtwoord wijzigen</CardTitle>
+                <p class="text-sm text-muted-foreground">Wijzig hieronder je huidige wachtwoord.</p>
+            </CardHeader>
+
+            <CardContent>
+                <form @submit.prevent="updatePassword" class="space-y-4">
+                    <div class="space-y-2">
+                        <Label for="current_password">Huidig wachtwoord</Label>
+                        <Input
+                            id="current_password"
+                            type="password"
+                            v-model="passwordForm.current_password"
+                            required
+                        />
+                        <p
+                            v-if="passwordForm.errors.current_password"
+                            class="text-sm text-destructive"
+                        >
+                            {{ passwordForm.errors.current_password }}
+                        </p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <Label for="password">Nieuw wachtwoord</Label>
+                        <Input
+                            id="password"
+                            type="password"
+                            v-model="passwordForm.password"
+                            required
+                        />
+                        <p v-if="passwordForm.errors.password" class="text-sm text-destructive">
+                            {{ passwordForm.errors.password }}
+                        </p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <Label for="password_confirmation"> Bevestig nieuw wachtwoord </Label>
+                        <Input
+                            id="password_confirmation"
+                            type="password"
+                            v-model="passwordForm.password_confirmation"
+                            required
+                        />
+                    </div>
+
+                    <Button type="submit" :disabled="passwordForm.processing" class="w-full">
+                        {{ passwordForm.processing ? 'Opslaan...' : 'Wachtwoord wijzigen' }}
+                    </Button>
+                </form>
             </CardContent>
         </Card>
     </div>
