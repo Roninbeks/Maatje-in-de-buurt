@@ -1,11 +1,19 @@
 <?php
 
 use App\Http\Controllers\ColleagueController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/register', 'auth/Register')
-    ->middleware('guest')
-    ->name('register');
+Route::get('/', fn () => inertia('Welcome'))->name('home');
+
+Route::get('/register/details', [RegistrationController::class, 'details'])
+    ->middleware('auth')
+    ->name('register.details');
+
+Route::post('/register/details', [RegistrationController::class, 'complete'])
+    ->middleware('auth')
+    ->name('register.details.complete');
 
 Route::inertia('/login', 'auth/Login')
     ->middleware('guest')
@@ -41,4 +49,12 @@ Route::middleware(['auth', 'role:teamleader'])->group(function () {
     Route::delete('/colleagues/{user}', [ColleagueController::class, 'destroyColleague'])
         ->name('colleague.destroy');
 
+});
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show'])
+        ->name('profile');
+
+    Route::post('/profile/hobbies', [ProfileController::class, 'updateHobbies'])
+        ->name('profile.hobbies.update');
 });

@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RegionSeeder::class,
             RoleSeeder::class,
+            HobbySeeder::class,
         ]);
         // User::factory(10)->create();
 
