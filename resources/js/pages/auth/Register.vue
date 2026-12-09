@@ -5,14 +5,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
-const props = defineProps({
-    name: String,
-    email: String,
-})
-
 const form = useForm({
-    name: props.name || '',
-    email: props.email || '',
+    name: '',
+    email: '',
     password: '',
     password_confirmation: '',
 })
