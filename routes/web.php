@@ -16,3 +16,7 @@ Route::inertia('/dashboard', 'Dashboard')
 
 Route::inertia('/', 'Welcome')
     ->name('Welcome');
+
+Route::inertia('/profile', 'Profile')
+    ->middleware('auth')
+    ->name('Profile');
