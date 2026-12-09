@@ -113,4 +113,9 @@ class ProfileController extends Controller
         return redirect()->route('colleague');
     }
 
+
+    public function showUsers()
+    {
+        return Inertia::render('profile/user', []);
+    }
 }

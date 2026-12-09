@@ -24,6 +24,9 @@ Route::middleware(['auth', 'role:teamleader|colleague'])->group(function () {
     Route::get('/colleagues', [ProfileController::class, 'showColleagues'])
         ->name('colleague');
 
+    Route::get('/users', [ProfileController::class, 'showUsers'])
+        ->name('user');
+
 });
 
 // Alleen Teamleader
