@@ -22,13 +22,8 @@ Route::inertia('/', 'Welcome')
 // Teamleader en colleague
 Route::middleware(['auth', 'role:teamleader|colleague'])->group(function () {
 
-    Route::inertia('/colleagues', 'profile/colleague', [
-        'users' => fn () => User::with('role')
-            ->whereHas('role', function ($query) {
-                $query->whereIn('name', ['teamleader', 'colleague']);
-            })
-            ->get(),
-    ])->name('colleague');
+    Route::get('/colleagues', [ProfileController::class, 'showColleagues'])
+        ->name('colleague');
 
 });
 

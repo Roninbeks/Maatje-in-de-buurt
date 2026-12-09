@@ -1,7 +1,7 @@
 <script setup>
 import DashboardLayout from '@/pages/ui/DashboardLayout.vue';
 import { router, usePage, useForm } from '@inertiajs/vue3';
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 
 defineOptions({
   layout: DashboardLayout,
@@ -10,7 +10,7 @@ defineOptions({
 const page = usePage();
 const users = page.props.users;
 
-const isTeamleader = Number(page.props.auth.user.role_id) === 1;
+const isTeamleader = computed(() => Number(page.props.auth.user.role_id) === 1);
 const showCreateModal = ref(false);
 const temporaryPassword = ref(null);
 
@@ -126,8 +126,8 @@ function saveRoles() {
                 v-model="roleIds[user.id]"
                 class="w-full max-w-44 cursor-pointer border-0 border-b border-input bg-transparent px-0 py-2 text-sm text-foreground outline-none focus:border-primary"
             >
-              <option :value="1">Teamleader</option>
-              <option :value="2">Colleague</option>
+              <option :value="1">Teamleider</option>
+              <option :value="2">Collega</option>
             </select>
 
             <span v-else class="text-sm text-muted-foreground">
@@ -180,8 +180,9 @@ function saveRoles() {
         <template v-if="!temporaryPassword">
           <form @submit.prevent="createColleague" class="space-y-4">
             <div class="space-y-2">
-              <label class="text-sm font-medium">Naam</label>
+              <label for="name" class="text-sm font-medium">Naam</label>
               <input
+                  id="name"
                   v-model="colleagueForm.name"
                   type="text"
                   required
@@ -194,8 +195,9 @@ function saveRoles() {
             </div>
 
             <div class="space-y-2">
-              <label class="text-sm font-medium">E-mailadres</label>
+              <label for="email" class="text-sm font-medium">E-mailadres</label>
               <input
+                  id="email"
                   v-model="colleagueForm.email"
                   type="email"
                   required
