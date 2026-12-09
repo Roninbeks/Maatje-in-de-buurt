@@ -131,3 +131,25 @@
         @apply bg-background text-foreground;
     }
 }
+
+[data-sonner-toaster] {
+    position: fixed !important;
+    top: 24px !important;
+    right: 40px !important;
+    left: auto !important;
+    z-index: 999999 !important;
+    width: 380px !important;
+    pointer-events: none !important;
+}
+
+[data-sonner-toast] {
+    position: relative !important;
+    pointer-events: auto !important;
+    margin-bottom: 12px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    background: var(--popover) !important;
+    color: var(--popover-foreground) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12) !important;
+}
+

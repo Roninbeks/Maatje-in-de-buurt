@@ -1,7 +1,20 @@
 <script setup>
 import DashboardLayout from '@/pages/ui/DashboardLayout.vue'
 import { usePage, useForm } from '@inertiajs/vue3'
+import { toast } from 'vue-sonner'
+
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+
+defineOptions({
+    layout: DashboardLayout,
+})
+
+const page = usePage()
+const user = page.props.auth.user
 
 const passwordForm = useForm({
     current_password: '',
@@ -11,22 +24,25 @@ const passwordForm = useForm({
 
 const updatePassword = () => {
     passwordForm.put('/user/password', {
-        onSuccess: () => passwordForm.reset(),
-        onError: (errors) => console.log(errors),
+        preserveScroll: true,
+
+        onSuccess: () => {
+            passwordForm.reset()
+
+            toast.success('Wachtwoord succesvol gewijzigd!', {
+                description: 'Je nieuwe wachtwoord is opgeslagen.',
+            })
+        },
+
+        onError: (errors) => {
+            Object.values(errors).forEach((message) => {
+                toast.error('Er is iets misgegaan!', {
+                    description: message,
+                })
+            })
+        },
     })
 }
-const page = usePage()
-
-defineOptions({
-    layout: DashboardLayout,
-})
-
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Label } from '@/components/ui/label'
-import { Input } from '@/components/ui/input'
-
-const user = page.props.auth.user
 </script>
 
 <template>
@@ -37,7 +53,6 @@ const user = page.props.auth.user
                 Zie hieronder je profielgegevens. Je kunt deze gegevens wijzigen via deze pagina.
             </p>
         </div>
-
         <Card class="mx-auto w-full max-w-md">
             <CardHeader>
                 <div class="flex items-center gap-4">
@@ -82,12 +97,13 @@ const user = page.props.auth.user
             <CardContent>
                 <form @submit.prevent="updatePassword" class="space-y-4">
                     <div class="space-y-2">
-                        <Label for="current_password">Huidig wachtwoord</Label>
+                        <Label for="current_password"> Huidig wachtwoord </Label>
                         <Input
                             id="current_password"
                             type="password"
                             v-model="passwordForm.current_password"
                             required
+                            autocomplete="current-password"
                         />
                         <p
                             v-if="passwordForm.errors.current_password"
@@ -98,12 +114,13 @@ const user = page.props.auth.user
                     </div>
 
                     <div class="space-y-2">
-                        <Label for="password">Nieuw wachtwoord</Label>
+                        <Label for="password"> Nieuw wachtwoord </Label>
                         <Input
                             id="password"
                             type="password"
                             v-model="passwordForm.password"
                             required
+                            autocomplete="new-password"
                         />
                         <p v-if="passwordForm.errors.password" class="text-sm text-destructive">
                             {{ passwordForm.errors.password }}
@@ -117,7 +134,14 @@ const user = page.props.auth.user
                             type="password"
                             v-model="passwordForm.password_confirmation"
                             required
+                            autocomplete="new-password"
                         />
+                        <p
+                            v-if="passwordForm.errors.password_confirmation"
+                            class="text-sm text-destructive"
+                        >
+                            {{ passwordForm.errors.password_confirmation }}
+                        </p>
                     </div>
 
                     <Button type="submit" :disabled="passwordForm.processing" class="w-full">
