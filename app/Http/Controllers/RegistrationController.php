@@ -19,7 +19,7 @@ class RegistrationController extends Controller
         abort_unless($user instanceof User, 403);
 
         $hobbies = Hobby::all();
-        $regions = Region::query()->orderBy('name')->get(['id', 'name']);
+        $regions = Region::query()->orderBy('name')->get();
 
         return Inertia::render('auth/RegisterDetails', [
             'name' => $user->name,
@@ -37,7 +37,7 @@ class RegistrationController extends Controller
         $validated = $request->validate([
             'hobbies' => ['required', 'array', 'min:1'],
             'hobbies.*' => ['required', 'integer', 'distinct', 'exists:hobbies,id'],
-            'region_id' => ['nullable', 'integer', 'exists:regions,id'],
+            'region_id' => ['required', 'integer', 'exists:regions,id'],
         ]);
 
         $participant = Participant::firstOrCreate(['user_id' => $user->id]);
