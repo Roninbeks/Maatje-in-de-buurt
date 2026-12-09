@@ -1,10 +1,17 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { useForm, Head } from '@inertiajs/vue3'
-import { ChevronsUpDown } from '@lucide/vue'
+import {computed, ref} from 'vue'
+import {useForm, Head} from '@inertiajs/vue3'
+import {ChevronsUpDown} from '@lucide/vue'
 
-import { Button } from '@/components/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import {Button} from '@/components/ui/button'
+import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue
+} from "@/components/ui/select/index.ts";
 
 const props = defineProps({
     name: String,
@@ -13,10 +20,15 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    regions: {
+        type: Array,
+        default: () => [],
+    },
 })
 
 const form = useForm({
     hobbies: [],
+    region_id: '',
 })
 
 const hobbiesOpen = ref(false)
@@ -34,7 +46,7 @@ const submit = () => {
 </script>
 
 <template>
-    <Head title="Aanvullende gegevens" />
+    <Head title="Aanvullende gegevens"/>
 
     <div
         class="flex min-h-dvh items-start justify-center bg-muted/40 px-4 py-6 sm:items-center sm:py-10"
@@ -77,7 +89,7 @@ const submit = () => {
                                 >
                                     {{ selectedHobbies || "Kies hobby's" }}
                                 </span>
-                                <ChevronsUpDown class="size-4 shrink-0 opacity-50" />
+                                <ChevronsUpDown class="size-4 shrink-0 opacity-50"/>
                             </Button>
                         </PopoverTrigger>
                         <PopoverContent
@@ -118,10 +130,31 @@ const submit = () => {
                     </p>
                 </fieldset>
 
+                <fieldset class="space-y-2">
+                    <legend class="text-sm font-medium">Regio</legend>
+                    <Select v-model="form.region_id">
+                        <SelectTrigger class="w-full" :aria-invalid="Boolean(form.errors.region_id)">
+                            <SelectValue placeholder="Selecteer regio"/>
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem
+                                v-for="region in props.regions"
+                                :key="region.id"
+                                :value="String(region.id)"
+                            >
+                                {{ region.name }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <p v-if="form.errors.region_id" class="text-sm text-destructive">
+                        {{ form.errors.region_id }}
+                    </p>
+                </fieldset>
+
                 <Button
                     type="submit"
                     class="w-full"
-                    :disabled="form.processing || !form.hobbies.length"
+                    :disabled="form.processing || !form.region_id || !form.hobbies.length"
                 >
                     {{ form.processing ? 'Bezig...' : 'Profiel afronden' }}
                 </Button>
