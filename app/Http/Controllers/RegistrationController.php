@@ -8,6 +8,7 @@ use App\Models\Region;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,11 +41,13 @@ class RegistrationController extends Controller
             'region_id' => ['required', 'integer', 'exists:regions,id'],
         ]);
 
-        $participant = Participant::firstOrCreate(['user_id' => $user->id]);
-        $participant->update([
-            'region_id' => $validated['region_id'] ?? null,
-        ]);
-        $participant->hobbies()->sync($validated['hobbies']);
+        DB::transaction(function () use ($user, $validated): void {
+            $participant = Participant::firstOrCreate(['user_id' => $user->id]);
+            $participant->update([
+                'region_id' => $validated['region_id'],
+            ]);
+            $participant->hobbies()->sync($validated['hobbies']);
+        });
 
         return redirect()->route('dashboard');
     }
