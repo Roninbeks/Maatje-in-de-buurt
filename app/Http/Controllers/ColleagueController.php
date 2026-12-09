@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Spatie\Permission\Models\Role;
 
-class ProfileController extends Controller
+class ColleagueController extends Controller
 {
     public function showColleagues()
     {
