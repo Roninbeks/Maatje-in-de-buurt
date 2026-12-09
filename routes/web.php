@@ -28,6 +28,3 @@ Route::inertia('/login', 'auth/Login')
 Route::inertia('/dashboard', 'Dashboard')
     ->middleware('auth')
     ->name('dashboard');
-
-Route::inertia('/', 'Welcome')
-    ->name('Welcome');

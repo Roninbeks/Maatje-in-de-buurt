@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Fortify\CreateNewUser;
+use App\Models\Hobby;
 use App\Models\User;
+use App\Models\Participant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -30,9 +32,12 @@ class RegistrationController extends Controller
             return redirect()->route('register');
         }
 
+        $hobbies = Hobby::all();
+
         return Inertia::render('auth/RegisterDetails', [
             'name' => $registration['name'],
             'email' => $registration['email'],
+            'hobbies' => $hobbies,
         ]);
     }
 
@@ -63,13 +68,17 @@ class RegistrationController extends Controller
         }
 
         $validated = $request->validate([
-            'hobby' => ['required', 'string', 'in:Voetbal,Tennis,Golf,Wandelen,Lezen'],
+            'hobby_id' => ['required', 'integer', Rule::exists('hobbies', 'id')],
         ]);
 
-        $registration['hobby'] = $validated['hobby'];
+        $registration['hobby_id'] = $validated['hobby_id'];
+
         $request->session()->put('registration', $registration);
 
         $user = $createNewUser->create($registration);
+
+        $participant = Participant::create(['user_id' => $user->id]);
+        $participant->hobbies()->attach($validated['hobby_id']);
 
         Auth::guard('web')->login($user);
         $request->session()->forget('registration');

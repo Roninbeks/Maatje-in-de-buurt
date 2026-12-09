@@ -14,12 +14,14 @@ import {
 const props = defineProps({
     name: String,
     email: String,
+    hobbies: {
+        type: Array,
+        default: () => [],
+    },
 })
 
-const hobbies = ['Voetbal', 'Tennis', 'Golf', 'Wandelen', 'Lezen']
-
 const form = useForm({
-    hobby: '',
+    hobby_id: '',
 })
 
 const submit = () => {
@@ -34,7 +36,6 @@ const submit = () => {
         <div class="w-full max-w-md space-y-6 rounded-xl border bg-background p-8 shadow-sm">
             <div class="space-y-2 text-center">
                 <h1 class="text-2xl font-bold tracking-tight">Aanvullende informatie</h1>
-
                 <p class="text-sm text-muted-foreground">
                     Kies een hobby om je profiel aan te vullen.
                 </p>
@@ -52,24 +53,23 @@ const submit = () => {
                 <div class="space-y-2">
                     <Label for="hobby">Hobby</Label>
 
-                    <Select v-model="form.hobby">
-                        <SelectTrigger id="hobby" class="w-full">
+                    <Select v-model="form.hobby_id">
+                        <SelectTrigger id="hobby" class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
                             <SelectValue placeholder="Kies een hobby" />
                         </SelectTrigger>
-
                         <SelectContent>
-                            <SelectItem v-for="hobby in hobbies" :key="hobby" :value="hobby">
-                                {{ hobby }}
+                            <SelectItem v-for="hobby in props.hobbies" :key="hobby.id" :value="String(hobby.id)">
+                                {{ hobby.name }}
                             </SelectItem>
                         </SelectContent>
                     </Select>
+
+                    <p v-if="form.errors.hobby_id" class="text-sm text-destructive">
+                        {{ form.errors.hobby_id }}
+                    </p>
                 </div>
 
-                <p v-if="form.hobby" class="text-sm text-muted-foreground">
-                    Gekozen hobby: <span class="font-medium">{{ form.hobby }}</span>
-                </p>
-
-                <Button type="submit" class="w-full" :disabled="form.processing || !form.hobby">
+                <Button type="submit" class="w-full" :disabled="form.processing || !form.hobby_id">
                     {{ form.processing ? 'Account aanmaken...' : 'Registreren' }}
                 </Button>
 
