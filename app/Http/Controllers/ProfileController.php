@@ -7,6 +7,8 @@ use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class ProfileController extends Controller
 {
@@ -23,5 +25,28 @@ class ProfileController extends Controller
         }
 
         return redirect()->route('colleague');
+    }
+
+    public function storeColleagues(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+        ]);
+
+        $role = Role::where('name', 'colleague')->first();
+
+        $temporaryPassword = Str::random(16);
+
+        $user = new User();
+        $user->name = $validated['name'];
+        $user->email = $validated['email'];
+        $user->password = Hash::make($temporaryPassword);
+        $user->role_id = $role->id;
+        $user->save();
+
+        return redirect()
+            ->route('colleague')
+            ->with('temporaryPassword', $temporaryPassword);
     }
 }

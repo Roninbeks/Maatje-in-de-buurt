@@ -19,6 +19,7 @@ Route::inertia('/dashboard', 'Dashboard')
 Route::inertia('/', 'Welcome')
     ->name('Welcome');
 
+// Teamleader en colleague
 Route::middleware(['auth', 'role:teamleader|colleague'])->group(function () {
 
     Route::inertia('/colleagues', 'profile/colleague', [
@@ -27,12 +28,17 @@ Route::middleware(['auth', 'role:teamleader|colleague'])->group(function () {
                 $query->whereIn('name', ['teamleader', 'colleague']);
             })
             ->get(),
-    ])
-        ->middleware('auth')
-        ->name('colleague');
+    ])->name('colleague');
+
+});
+
+// Alleen Teamleader
+Route::middleware(['auth', 'role:teamleader'])->group(function () {
 
     Route::post('/colleagues/roles', [ProfileController::class, 'storeRoles'])
-        ->middleware('auth')
         ->name('colleague.roles.store');
+
+    Route::post('/colleagues/create', [ProfileController::class, 'storeColleagues'])
+        ->name('colleague.create');
 
 });
