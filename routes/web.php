@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,3 +21,18 @@ Route::inertia('/login', 'auth/Login')
 Route::inertia('/dashboard', 'Dashboard')
     ->middleware('auth')
     ->name('dashboard');
+
+Route::inertia('/', 'Welcome')
+    ->name('Welcome');
+
+Route::inertia('/profile', 'Profile')
+    ->middleware('auth')
+    ->name('Profile');
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show'])
+        ->name('profile');
+
+    Route::post('/profile/hobbies', [ProfileController::class, 'updateHobbies'])
+        ->name('profile.hobbies.update');
+});
