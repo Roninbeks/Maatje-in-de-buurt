@@ -1,10 +1,17 @@
 <?php
 
+use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/register', 'auth/Register')
-    ->middleware('guest')
-    ->name('register');
+Route::get('/', fn () => inertia('Welcome'))->name('home');
+
+Route::get('/register/details', [RegistrationController::class, 'details'])
+    ->middleware('auth')
+    ->name('register.details');
+
+Route::post('/register/details', [RegistrationController::class, 'complete'])
+    ->middleware('auth')
+    ->name('register.details.complete');
 
 Route::inertia('/login', 'auth/Login')
     ->middleware('guest')
@@ -13,6 +20,3 @@ Route::inertia('/login', 'auth/Login')
 Route::inertia('/dashboard', 'Dashboard')
     ->middleware('auth')
     ->name('dashboard');
-
-Route::inertia('/', 'Welcome')
-    ->name('Welcome');
