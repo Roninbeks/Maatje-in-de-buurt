@@ -1,7 +1,38 @@
 <script setup>
 import DashboardLayout from '@/pages/ui/DashboardLayout.vue';
-import { router, usePage, useForm } from '@inertiajs/vue3';
-import { computed, reactive, ref } from 'vue';
+import {router, usePage, useForm} from '@inertiajs/vue3';
+import {computed, reactive, ref} from 'vue';
+
+import {Button} from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+
+import {Input} from '@/components/ui/input';
+import {Label} from '@/components/ui/label';
+
 import {
   Select,
   SelectContent,
@@ -16,14 +47,18 @@ defineOptions({
 
 const page = usePage();
 const users = page.props.users;
-const currentUserId = page.props.auth.user.id;
 const roles = page.props.roles;
+const currentUserId = page.props.auth.user.id;
+
+const teamleaderRole = roles.find(role => role.name === 'teamleader');
 
 const isTeamleader = computed(() =>
-    page.props.auth.user.role?.name === 'teamleader'
+    teamleaderRole &&
+    Number(page.props.auth.user.role_id) === Number(teamleaderRole.id)
 );
 const showCreateModal = ref(false);
 const temporaryPassword = ref(null);
+const saving = ref(false);
 
 const roleIds = reactive(
     Object.fromEntries(
@@ -31,12 +66,19 @@ const roleIds = reactive(
     )
 );
 
-const saving = ref(false);
-
 const colleagueForm = useForm({
   name: '',
   email: '',
 });
+
+function roleLabel(roleName) {
+  const labels = {
+    teamleader: 'Teamleider',
+    colleague: 'Collega',
+  };
+
+  return labels[roleName] ?? roleName;
+}
 
 function createColleague() {
   colleagueForm.post('/colleagues/create', {
@@ -49,14 +91,23 @@ function createColleague() {
     },
   });
 }
+
 function copyPassword() {
   navigator.clipboard.writeText(temporaryPassword.value);
 }
+
+function closeCreateModal() {
+  showCreateModal.value = false;
+  temporaryPassword.value = null;
+  colleagueForm.reset();
+  colleagueForm.clearErrors();
+}
+
 function saveRoles() {
   saving.value = true;
 
   router.post('/colleagues/roles', {
-    role_ids: { ...roleIds },
+    role_ids: {...roleIds},
   }, {
     preserveScroll: true,
     onSuccess: () => {
@@ -73,222 +124,289 @@ function saveRoles() {
 }
 </script>
 
-
 <template>
-  <div class="space-y-5">
-    <div class="flex items-center justify-between">
-      <div>
-        <h2 class="text-2xl font-bold">Collega's</h2>
+  <div class="space-y-6">
+
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="space-y-1">
+        <h2 class="text-2xl font-bold tracking-tight">
+          Collega's
+        </h2>
+
         <p class="text-sm text-muted-foreground">
           Overzicht van alle teamleaders en collega's.
         </p>
       </div>
 
-      <button
+      <Button
           v-if="isTeamleader"
-          type="button"
           @click="showCreateModal = true"
-          class="cursor-pointer rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
       >
+        <span class="mr-2">+</span>
         Collega toevoegen
-      </button>
+      </Button>
     </div>
 
+    <Card class="hidden md:block">
+      <CardHeader>
+        <CardTitle>Teamoverzicht</CardTitle>
+        <CardDescription>
+          Beheer de collega's en hun rollen.
+        </CardDescription>
+      </CardHeader>
 
-    <div class="overflow-x-auto rounded-lg border bg-background">
-      <table class="w-full min-w-[700px] table-fixed text-left">
-        <colgroup>
-          <col class="w-[24%]" />
-          <col class="w-[60%]" />
-          <col class="w-[16%]" />
-        </colgroup>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Naam</TableHead>
+              <TableHead>E-mail</TableHead>
+              <TableHead>Rol</TableHead>
+            </TableRow>
+          </TableHeader>
 
-        <thead>
-        <tr class="border-b bg-muted/50">
-          <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Naam
-          </th>
-          <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            E-mail
-          </th>
-          <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Rol
-          </th>
-        </tr>
-        </thead>
+          <TableBody>
+            <TableRow
+                v-for="user in users"
+                :key="user.id"
+            >
+              <TableCell class="font-medium">
+                {{ user.name }}
+              </TableCell>
 
-        <tbody>
-        <tr
-            v-for="user in users"
-            :key="user.id"
-            class="border-b transition-colors last:border-0 hover:bg-muted/30"
-        >
-          <td class="px-5 py-5 font-medium">
-            {{ user.name }}
-          </td>
+              <TableCell class="text-muted-foreground">
+                {{ user.email }}
+              </TableCell>
 
-          <td class="px-5 py-5 text-sm text-muted-foreground">
-            {{ user.email }}
-          </td>
+              <TableCell>
+                <Select
+                    v-if="isTeamleader && user.id !== currentUserId"
+                    :model-value="String(roleIds[user.id])"
+                    @update:model-value="value => roleIds[user.id] = Number(value)"
+                >
+                  <SelectTrigger class="w-full max-w-44">
+                    <SelectValue placeholder="Selecteer rol"/>
+                  </SelectTrigger>
 
-          <td class="px-5 py-5">
+                  <SelectContent
+                      position="popper"
+                      class="z-[100]"
+                  >
+                    <SelectItem
+                        v-for="role in roles"
+                        :key="role.id"
+                        :value="String(role.id)"
+                    >
+                      {{ roleLabel(role.name) }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <span
+                    v-else
+                    class="block py-2 text-sm text-muted-foreground"
+                >
+                    {{ roleLabel(user.role?.name) }}
+                </span>
+              </TableCell>
+            </TableRow>
+
+            <TableRow v-if="!users.length">
+              <TableCell
+                  colspan="3"
+                  class="h-24 text-center text-muted-foreground"
+              >
+                Geen gebruikers gevonden.
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+
+    <div class="space-y-3 md:hidden">
+      <Card
+          v-for="user in users"
+          :key="user.id"
+      >
+        <CardContent class="space-y-4 p-4">
+          <div class="space-y-1">
+            <p class="font-semibold">
+              {{ user.name }}
+            </p>
+
+            <p class="break-all text-sm text-muted-foreground">
+              {{ user.email }}
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <Label>Rol</Label>
+
             <Select
                 v-if="isTeamleader && user.id !== currentUserId"
                 :model-value="String(roleIds[user.id])"
                 @update:model-value="value => roleIds[user.id] = Number(value)"
             >
-              <SelectTrigger class="w-full max-w-44">
-                <SelectValue placeholder="Selecteer rol" />
+              <SelectTrigger class="w-full">
+                <SelectValue placeholder="Selecteer rol"/>
               </SelectTrigger>
 
-              <SelectContent
-                  position="popper"
-                  :side-offset="4"
-                  class="z-[100] min-w-[180px]"
-              >
+              <SelectContent position="popper">
                 <SelectItem
                     v-for="role in roles"
                     :key="role.id"
                     :value="String(role.id)"
                 >
-                  {{ role.name === 'teamleader' ? 'Teamleider' : 'Collega' }}
+                  {{ roleLabel(role.name) }}
                 </SelectItem>
               </SelectContent>
             </Select>
 
-            <span v-else class="text-sm text-muted-foreground">
-                {{ user.role?.name === 'teamleader' ? 'Teamleider' : 'Collega' }}
-            </span>
-          </td>
-        </tr>
+            <p
+                v-else
+                class="text-sm text-muted-foreground"
+            >
+              {{ roleLabel(user.role?.name) }}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
 
-        <tr v-if="!users.length">
-          <td
-              colspan="3"
-              class="p-8 text-center text-sm text-muted-foreground"
-          >
-            Geen gebruikers gevonden.
-          </td>
-        </tr>
-        </tbody>
-      </table>
+      <Card v-if="!users.length">
+        <CardContent class="p-8 text-center text-sm text-muted-foreground">
+          Geen gebruikers gevonden.
+        </CardContent>
+      </Card>
     </div>
 
-    <div v-if="isTeamleader" class="flex justify-end">
-      <button
-          type="button"
-          @click="saveRoles"
+    <div
+        v-if="isTeamleader"
+        class="flex justify-end"
+    >
+      <Button
           :disabled="saving"
-          class="cursor-pointer rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          @click="saveRoles"
       >
         {{ saving ? 'Opslaan...' : 'Wijzigingen opslaan' }}
-      </button>
+      </Button>
     </div>
-    <div
-        v-if="showCreateModal"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-        @click.self="showCreateModal = false"
-    >
-      <div class="w-full max-w-md rounded-lg border bg-background p-6 shadow-lg">
-        <div class="mb-6">
-          <h3 class="text-xl font-semibold">
+
+    <Dialog v-model:open="showCreateModal">
+      <DialogContent class="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>
             {{ temporaryPassword ? 'Account aangemaakt!' : 'Account aanmaken' }}
-          </h3>
+          </DialogTitle>
 
-          <p class="mt-1 text-sm text-muted-foreground">
-            {{ temporaryPassword
-              ? 'Deel het tijdelijke wachtwoord met de nieuwe collega.'
-              : 'Maak een nieuw account aan voor een collega.'
+          <DialogDescription>
+            {{
+              temporaryPassword
+                  ? 'Deel het tijdelijke wachtwoord met de nieuwe collega.'
+                  : 'Maak een nieuw account aan voor een collega.'
             }}
-          </p>
-        </div>
+          </DialogDescription>
+        </DialogHeader>
 
-        <template v-if="!temporaryPassword">
-          <form @submit.prevent="createColleague" class="space-y-4">
-            <div class="space-y-2">
-              <label for="name" class="text-sm font-medium">Naam</label>
-              <input
-                  id="name"
-                  v-model="colleagueForm.name"
-                  type="text"
-                  required
-                  placeholder="Naam van de collega"
-                  class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-              />
-              <p v-if="colleagueForm.errors.name" class="text-sm text-destructive">
-                {{ colleagueForm.errors.name }}
-              </p>
-            </div>
+        <form
+            v-if="!temporaryPassword"
+            @submit.prevent="createColleague"
+            class="space-y-4"
+        >
+          <div class="space-y-2">
+            <Label for="name">Naam</Label>
 
-            <div class="space-y-2">
-              <label for="email" class="text-sm font-medium">E-mailadres</label>
-              <input
-                  id="email"
-                  v-model="colleagueForm.email"
-                  type="email"
-                  required
-                  placeholder="naam@example.nl"
-                  class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-              />
-              <p v-if="colleagueForm.errors.email" class="text-sm text-destructive">
-                {{ colleagueForm.errors.email }}
-              </p>
-            </div>
+            <Input
+                id="name"
+                v-model="colleagueForm.name"
+                placeholder="Naam van de collega"
+                required
+            />
 
-            <div class="flex justify-end gap-3 pt-2">
-              <button
-                  type="button"
-                  @click="showCreateModal = false"
-                  class="rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
-              >
-                Annuleren
-              </button>
-
-              <button
-                  type="submit"
-                  :disabled="colleagueForm.processing"
-                  class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
-              >
-                {{ colleagueForm.processing ? 'Aanmaken...' : 'Account aanmaken' }}
-              </button>
-            </div>
-          </form>
-        </template>
-
-        <div v-else class="space-y-4">
+            <p
+                v-if="colleagueForm.errors.name"
+                class="text-sm text-destructive"
+            >
+              {{ colleagueForm.errors.name }}
+            </p>
+          </div>
 
           <div class="space-y-2">
-            <label class="text-sm font-medium">Tijdelijk wachtwoord</label>
+            <Label for="email">E-mailadres</Label>
+
+            <Input
+                id="email"
+                v-model="colleagueForm.email"
+                type="email"
+                placeholder="naam@example.nl"
+                required
+            />
+
+            <p
+                v-if="colleagueForm.errors.email"
+                class="text-sm text-destructive"
+            >
+              {{ colleagueForm.errors.email }}
+            </p>
+          </div>
+
+          <DialogFooter>
+            <Button
+                type="button"
+                variant="outline"
+                @click="closeCreateModal"
+            >
+              Annuleren
+            </Button>
+
+            <Button
+                type="submit"
+                :disabled="colleagueForm.processing"
+            >
+              {{
+                colleagueForm.processing
+                    ? 'Aanmaken...'
+                    : 'Account aanmaken'
+              }}
+            </Button>
+          </DialogFooter>
+        </form>
+
+        <div
+            v-else
+            class="space-y-4"
+        >
+          <div class="space-y-2">
+            <Label for="temporaryPassword">
+              Tijdelijk wachtwoord
+            </Label>
 
             <div class="flex gap-2">
-              <input
-                  :value="temporaryPassword"
+              <Input
+                  id="temporaryPassword"
+                  :model-value="temporaryPassword"
                   readonly
-                  class="min-w-0 flex-1 rounded-md border border-input bg-muted px-3 py-2 text-sm font-mono"
+                  class="font-mono"
               />
 
-              <button
+              <Button
                   type="button"
+                  variant="outline"
                   @click="copyPassword"
-                  class="rounded-md border px-3 py-2 text-sm hover:bg-muted"
               >
                 Kopiëren
-              </button>
+              </Button>
             </div>
           </div>
 
-          <div class="flex justify-end">
-            <button
-                type="button"
-                @click="showCreateModal = false; temporaryPassword = null"
-                class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-            >
+          <DialogFooter>
+            <Button @click="closeCreateModal">
               Sluiten
-            </button>
-          </div>
+            </Button>
+          </DialogFooter>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
+
   </div>
 </template>
-
