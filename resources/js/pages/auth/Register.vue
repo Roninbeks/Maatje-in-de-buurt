@@ -27,8 +27,12 @@ const submit = () => {
 <template>
     <Head title="Registreren" />
 
-    <div class="flex min-h-screen items-center justify-center bg-muted/40 px-4">
-        <div class="w-full max-w-md space-y-6 rounded-xl border bg-background p-8 shadow-sm">
+    <div
+        class="flex min-h-dvh items-start justify-center bg-muted/40 px-4 py-6 sm:items-center sm:py-10"
+    >
+        <div
+            class="w-full max-w-md space-y-5 rounded-xl border bg-background p-5 shadow-sm sm:space-y-6 sm:p-8"
+        >
             <div class="space-y-2 text-center">
                 <h1 class="text-2xl font-bold tracking-tight">Account aanmaken</h1>
 

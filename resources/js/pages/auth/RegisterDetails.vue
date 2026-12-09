@@ -36,8 +36,12 @@ const submit = () => {
 <template>
     <Head title="Aanvullende gegevens" />
 
-    <div class="flex min-h-screen items-center justify-center bg-muted/40 px-4">
-        <div class="w-full max-w-md space-y-6 rounded-xl border bg-background p-8 shadow-sm">
+    <div
+        class="flex min-h-dvh items-start justify-center bg-muted/40 px-4 py-6 sm:items-center sm:py-10"
+    >
+        <div
+            class="w-full max-w-md space-y-5 rounded-xl border bg-background p-5 shadow-sm sm:space-y-6 sm:p-8"
+        >
             <div class="space-y-2 text-center">
                 <h1 class="text-2xl font-bold tracking-tight">Aanvullende informatie</h1>
                 <p class="text-sm text-muted-foreground">
@@ -63,20 +67,23 @@ const submit = () => {
                                 variant="outline"
                                 role="combobox"
                                 :aria-expanded="hobbiesOpen"
-                                class="h-9 w-full justify-between px-3 font-normal"
+                                class="h-auto min-h-9 w-full justify-between gap-2 px-3 py-2 text-left font-normal"
                             >
                                 <span
-                                    class="truncate"
+                                    class="line-clamp-2 min-w-0 flex-1 whitespace-normal"
                                     :class="{
                                         'text-muted-foreground': !selectedHobbies,
                                     }"
                                 >
                                     {{ selectedHobbies || "Kies hobby's" }}
                                 </span>
-                                <ChevronsUpDown class="ml-2 size-4 shrink-0 opacity-50" />
+                                <ChevronsUpDown class="size-4 shrink-0 opacity-50" />
                             </Button>
                         </PopoverTrigger>
-                        <PopoverContent align="start" class="w-(--reka-popover-trigger-width) p-1">
+                        <PopoverContent
+                            align="start"
+                            class="max-h-[min(20rem,calc(100dvh-2rem))] w-(--reka-popover-trigger-width) max-w-[calc(100vw-2rem)] overflow-y-auto p-1"
+                        >
                             <div
                                 v-if="props.hobbies.length"
                                 class="max-h-48 space-y-0.5 overflow-y-auto"
