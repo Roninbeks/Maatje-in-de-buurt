@@ -5,6 +5,13 @@ import { ChevronsUpDown } from '@lucide/vue'
 
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select/index.ts'
 
 const props = defineProps({
     name: String,
@@ -13,10 +20,15 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    regions: {
+        type: Array,
+        default: () => [],
+    },
 })
 
 const form = useForm({
     hobbies: [],
+    region_id: '',
 })
 
 const hobbiesOpen = ref(false)
@@ -118,10 +130,34 @@ const submit = () => {
                     </p>
                 </fieldset>
 
+                <fieldset class="space-y-2">
+                    <legend class="text-sm font-medium">Regio</legend>
+                    <Select v-model="form.region_id">
+                        <SelectTrigger
+                            class="w-full"
+                            :aria-invalid="Boolean(form.errors.region_id)"
+                        >
+                            <SelectValue placeholder="Selecteer regio" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem
+                                v-for="region in props.regions"
+                                :key="region.id"
+                                :value="String(region.id)"
+                            >
+                                {{ region.name }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <p v-if="form.errors.region_id" class="text-sm text-destructive">
+                        {{ form.errors.region_id }}
+                    </p>
+                </fieldset>
+
                 <Button
                     type="submit"
                     class="w-full"
-                    :disabled="form.processing || !form.hobbies.length"
+                    :disabled="form.processing || !form.region_id || !form.hobbies.length"
                 >
                     {{ form.processing ? 'Bezig...' : 'Profiel afronden' }}
                 </Button>
