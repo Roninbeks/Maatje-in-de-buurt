@@ -17,4 +17,3 @@ class Hobby extends Model
             ->withTimestamps();
     }
 }
-

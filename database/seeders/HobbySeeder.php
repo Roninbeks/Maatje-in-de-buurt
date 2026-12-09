@@ -24,4 +24,3 @@ class HobbySeeder extends Seeder
         }
     }
 }
-

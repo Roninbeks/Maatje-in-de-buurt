@@ -2,88 +2,43 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Fortify\CreateNewUser;
 use App\Models\Hobby;
-use App\Models\User;
 use App\Models\Participant;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class RegistrationController extends Controller
 {
-    public function register(Request $request)
+    public function details(Request $request): Response
     {
-        $registration = $request->session()->get('registration');
-
-        return Inertia::render('auth/Register', [
-            'name' => is_array($registration) ? $registration['name'] : '',
-            'email' => is_array($registration) ? $registration['email'] : '',
-        ]);
-    }
-
-    public function details(Request $request)
-    {
-        $registration = $request->session()->get('registration');
-
-        if (! is_array($registration)) {
-            return redirect()->route('register');
-        }
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
 
         $hobbies = Hobby::all();
 
         return Inertia::render('auth/RegisterDetails', [
-            'name' => $registration['name'],
-            'email' => $registration['email'],
+            'name' => $user->name,
+            'email' => $user->email,
             'hobbies' => $hobbies,
         ]);
     }
 
-    public function next(Request $request)
+    public function complete(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
-            'password' => ['required', 'string', Password::default(), 'confirmed'],
-        ]);
-
-        $request->session()->put('registration', [
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-            'password_confirmation' => $validated['password'],
-        ]);
-
-        return redirect()->route('register.details');
-    }
-
-    public function complete(Request $request, CreateNewUser $createNewUser)
-    {
-        $registration = $request->session()->get('registration');
-
-        if (! is_array($registration)) {
-            return redirect()->route('register');
-        }
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
 
         $validated = $request->validate([
-            'hobby_id' => ['required', 'integer', Rule::exists('hobbies', 'id')],
+            'hobbies' => ['required', 'array', 'min:1'],
+            'hobbies.*' => ['required', 'integer', 'distinct', 'exists:hobbies,id'],
         ]);
 
-        $registration['hobby_id'] = $validated['hobby_id'];
+        $participant = Participant::firstOrCreate(['user_id' => $user->id]);
+        $participant->hobbies()->sync($validated['hobbies']);
 
-        $request->session()->put('registration', $registration);
-
-        $user = $createNewUser->create($registration);
-
-        $participant = Participant::create(['user_id' => $user->id]);
-        $participant->hobbies()->attach($validated['hobby_id']);
-
-        Auth::guard('web')->login($user);
-        $request->session()->forget('registration');
-        $request->session()->regenerate();
-
-        return redirect('/');
+        return redirect()->route('dashboard');
     }
 }

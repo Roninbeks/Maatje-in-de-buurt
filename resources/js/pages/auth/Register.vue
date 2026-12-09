@@ -18,10 +18,8 @@ const form = useForm({
 })
 
 const submit = () => {
-    form.post('/register/next', {
-        onFinish: () => {
-            form.reset('password', 'password_confirmation')
-        },
+    form.post('/register', {
+        onFinish: () => form.reset('password', 'password_confirmation'),
     })
 }
 </script>
@@ -81,6 +79,7 @@ const submit = () => {
                         id="password"
                         v-model="form.password"
                         type="password"
+                        autocomplete="new-password"
                         required
                         :aria-invalid="!!form.errors.password"
                     />
@@ -91,7 +90,7 @@ const submit = () => {
                 </div>
 
                 <div class="space-y-2">
-                    <Label for="password_confirmation"> Bevestig wachtwoord </Label>
+                    <Label for="password_confirmation">Bevestig wachtwoord</Label>
 
                     <Input
                         id="password_confirmation"

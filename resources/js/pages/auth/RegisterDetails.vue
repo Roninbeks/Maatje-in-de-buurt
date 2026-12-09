@@ -1,15 +1,10 @@
 <script setup>
-import { useForm, Head, Link } from '@inertiajs/vue3'
+import { computed, ref } from 'vue'
+import { useForm, Head } from '@inertiajs/vue3'
+import { ChevronsUpDown } from '@lucide/vue'
 
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 const props = defineProps({
     name: String,
@@ -21,11 +16,20 @@ const props = defineProps({
 })
 
 const form = useForm({
-    hobby_id: '',
+    hobbies: [],
 })
 
+const hobbiesOpen = ref(false)
+
+const selectedHobbies = computed(() =>
+    props.hobbies
+        .filter((hobby) => form.hobbies.includes(hobby.id))
+        .map((hobby) => hobby.name)
+        .join(', '),
+)
+
 const submit = () => {
-    form.post('/register/complete')
+    form.post('/register/details')
 }
 </script>
 
@@ -37,7 +41,7 @@ const submit = () => {
             <div class="space-y-2 text-center">
                 <h1 class="text-2xl font-bold tracking-tight">Aanvullende informatie</h1>
                 <p class="text-sm text-muted-foreground">
-                    Kies een hobby om je profiel aan te vullen.
+                    Kies een of meer hobby's om je profiel aan te vullen.
                 </p>
             </div>
 
@@ -50,35 +54,70 @@ const submit = () => {
             </div>
 
             <form @submit.prevent="submit" class="space-y-4">
-                <div class="space-y-2">
-                    <Label for="hobby">Hobby</Label>
-
-                    <Select v-model="form.hobby_id">
-                        <SelectTrigger id="hobby" class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
-                            <SelectValue placeholder="Kies een hobby" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem v-for="hobby in props.hobbies" :key="hobby.id" :value="String(hobby.id)">
-                                {{ hobby.name }}
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
-
-                    <p v-if="form.errors.hobby_id" class="text-sm text-destructive">
-                        {{ form.errors.hobby_id }}
+                <fieldset class="space-y-2">
+                    <legend class="text-sm font-medium">Hobby's</legend>
+                    <Popover v-model:open="hobbiesOpen">
+                        <PopoverTrigger as-child>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                role="combobox"
+                                :aria-expanded="hobbiesOpen"
+                                class="h-9 w-full justify-between px-3 font-normal"
+                            >
+                                <span
+                                    class="truncate"
+                                    :class="{
+                                        'text-muted-foreground': !selectedHobbies,
+                                    }"
+                                >
+                                    {{ selectedHobbies || "Kies hobby's" }}
+                                </span>
+                                <ChevronsUpDown class="ml-2 size-4 shrink-0 opacity-50" />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent align="start" class="w-(--reka-popover-trigger-width) p-1">
+                            <div
+                                v-if="props.hobbies.length"
+                                class="max-h-48 space-y-0.5 overflow-y-auto"
+                            >
+                                <label
+                                    v-for="hobby in props.hobbies"
+                                    :key="hobby.id"
+                                    class="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
+                                >
+                                    <input
+                                        v-model="form.hobbies"
+                                        type="checkbox"
+                                        :value="hobby.id"
+                                        class="size-4 rounded border-input accent-primary"
+                                    />
+                                    <span>{{ hobby.name }}</span>
+                                </label>
+                            </div>
+                            <p
+                                v-if="!props.hobbies.length"
+                                class="py-2 text-center text-sm text-muted-foreground"
+                            >
+                                Geen hobby's beschikbaar
+                            </p>
+                        </PopoverContent>
+                    </Popover>
+                    <p
+                        v-if="form.errors.hobbies || form.errors['hobbies.0']"
+                        class="text-sm text-destructive"
+                    >
+                        {{ form.errors.hobbies || form.errors['hobbies.0'] }}
                     </p>
-                </div>
+                </fieldset>
 
-                <Button type="submit" class="w-full" :disabled="form.processing || !form.hobby_id">
-                    {{ form.processing ? 'Account aanmaken...' : 'Registreren' }}
-                </Button>
-
-                <Link
-                    href="/register"
-                    class="flex h-9 w-full items-center justify-center rounded-md border border-input bg-background text-sm font-medium hover:bg-accent hover:text-accent-foreground"
+                <Button
+                    type="submit"
+                    class="w-full"
+                    :disabled="form.processing || !form.hobbies.length"
                 >
-                    Vorige stap
-                </Link>
+                    {{ form.processing ? 'Bezig...' : 'Profiel afronden' }}
+                </Button>
             </form>
         </div>
     </div>
