@@ -10,25 +10,18 @@ use Inertia\Inertia;
 
 class ProfileController extends Controller
 {
-    public function showColleague()
-    {
-        $users = User::all();
-        $roles = Role::all();
-
-        return Inertia::render('profile/Colleague', compact('users', 'roles'));
-    }
-
     public function storeRoles(Request $request)
     {
-        foreach ($request->role_ids as $user_id => $role_id) {
-            $user = User::find($user_id);
+        $request->validate([
+            'role_ids' => ['required', 'array'],
+            'role_ids.*' => ['required', 'integer', 'in:1,2'],
+        ]);
 
-            if ($user) {
-                $user->role_id = $role_id;
-                $user->save();
-            }
+        foreach ($request->role_ids as $userId => $roleId) {
+            User::where('id', $userId)
+                ->update(['role_id' => $roleId]);
         }
 
-        return Redirect::route('showAccounts');
+        return redirect()->route('colleague');
     }
 }

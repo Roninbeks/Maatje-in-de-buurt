@@ -25,6 +25,7 @@ const navigationItems = [
     { title: 'Dashboard', href: '/dashboard', icon: Home },
     { title: 'Mijn profiel', href: '/profile', icon: User },
     { title: 'Gebruikers', href: '/users', icon: Users },
+    { title: 'Collegas', href: '/colleagues', icon: Users },
     { title: 'Instellingen', href: '/settings', icon: Settings },
 ]
 

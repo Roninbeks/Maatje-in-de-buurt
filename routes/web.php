@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\ProfileController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/register', 'auth/Register')
@@ -21,6 +23,20 @@ Route::inertia('/profile', 'Profile')
     ->middleware('auth')
     ->name('Profile');
 
-Route::inertia('/colleagues', 'profile/Colleague')
-    ->middleware('auth')
-    ->name('colleagues.index');
+Route::middleware(['auth', 'role:teamleader|colleague'])->group(function () {
+
+    Route::inertia('/colleagues', 'profile/colleague', [
+        'users' => fn () => User::with('role')
+            ->whereHas('role', function ($query) {
+                $query->whereIn('name', ['teamleader', 'colleague']);
+            })
+            ->get(),
+    ])
+        ->middleware('auth')
+        ->name('colleague');
+
+    Route::post('/colleagues/roles', [ProfileController::class, 'storeRoles'])
+        ->middleware('auth')
+        ->name('colleague.roles.store');
+
+});
