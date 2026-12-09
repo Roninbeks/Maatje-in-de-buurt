@@ -2,6 +2,13 @@
 import DashboardLayout from '@/pages/ui/DashboardLayout.vue';
 import { router, usePage, useForm } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 defineOptions({
   layout: DashboardLayout,
@@ -9,8 +16,12 @@ defineOptions({
 
 const page = usePage();
 const users = page.props.users;
+const currentUserId = page.props.auth.user.id;
+const roles = page.props.roles;
 
-const isTeamleader = computed(() => Number(page.props.auth.user.role_id) === 1);
+const isTeamleader = computed(() =>
+    page.props.auth.user.role?.name === 'teamleader'
+);
 const showCreateModal = ref(false);
 const temporaryPassword = ref(null);
 
@@ -121,18 +132,33 @@ function saveRoles() {
           </td>
 
           <td class="px-5 py-5">
-            <select
-                v-if="isTeamleader"
-                v-model="roleIds[user.id]"
-                class="w-full max-w-44 cursor-pointer border-0 border-b border-input bg-transparent px-0 py-2 text-sm text-foreground outline-none focus:border-primary"
+            <Select
+                v-if="isTeamleader && user.id !== currentUserId"
+                :model-value="String(roleIds[user.id])"
+                @update:model-value="value => roleIds[user.id] = Number(value)"
             >
-              <option :value="1">Teamleider</option>
-              <option :value="2">Collega</option>
-            </select>
+              <SelectTrigger class="w-full max-w-44">
+                <SelectValue placeholder="Selecteer rol" />
+              </SelectTrigger>
+
+              <SelectContent
+                  position="popper"
+                  :side-offset="4"
+                  class="z-[100] min-w-[180px]"
+              >
+                <SelectItem
+                    v-for="role in roles"
+                    :key="role.id"
+                    :value="String(role.id)"
+                >
+                  {{ role.name === 'teamleader' ? 'Teamleider' : 'Collega' }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
 
             <span v-else class="text-sm text-muted-foreground">
-        {{ user.role?.name }}
-    </span>
+                {{ user.role?.name === 'teamleader' ? 'Teamleider' : 'Collega' }}
+            </span>
           </td>
         </tr>
 

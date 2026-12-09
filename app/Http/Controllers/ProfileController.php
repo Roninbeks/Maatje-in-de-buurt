@@ -19,20 +19,34 @@ class ProfileController extends Controller
             })
             ->get();
 
+        $roles = Role::whereIn('name', ['teamleader', 'colleague'])->get(['id', 'name']);
+
         return Inertia::render('profile/colleague', [
             'users' => $users,
+            'roles' => $roles,
         ]);
     }
 
     public function storeRoles(Request $request)
     {
+        $correctRoleId = Role::whereIn('name', ['teamleader', 'colleague'])
+            ->pluck('id')
+            ->toArray();
+
         $request->validate([
             'role_ids' => ['required', 'array'],
-            'role_ids.*' => ['required', 'integer', 'in:1,2'],
+            'role_ids.*' => ['required', 'integer', 'in:'.implode(',', $correctRoleId)],
         ]);
 
         foreach ($request->role_ids as $userId => $roleId) {
+            if ((int) $userId === (int) auth()->id()) {
+                continue;
+            }
+
             User::where('id', $userId)
+                ->whereHas('role', function ($query) {
+                    $query->whereIn('name', ['teamleader', 'colleague']);
+                })
                 ->update(['role_id' => $roleId]);
         }
 
