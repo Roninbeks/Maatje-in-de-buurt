@@ -24,3 +24,10 @@ Route::post('/register/complete', [RegistrationController::class, 'complete'])
 Route::inertia('/login', 'auth/Login')
     ->middleware('guest')
     ->name('login');
+
+Route::inertia('/dashboard', 'Dashboard')
+    ->middleware('auth')
+    ->name('dashboard');
+
+Route::inertia('/', 'Welcome')
+    ->name('Welcome');
