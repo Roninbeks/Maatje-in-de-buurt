@@ -32,7 +32,13 @@ Route::middleware(['auth', 'role:teamleader'])->group(function () {
     Route::post('/colleagues/roles', [ProfileController::class, 'storeRoles'])
         ->name('colleague.roles.store');
 
-    Route::post('/colleagues/create', [ProfileController::class, 'storeColleagues'])
+    Route::post('/colleagues/create', [ProfileController::class, 'createColleagues'])
         ->name('colleague.create');
+
+    Route::put('/colleagues/{user}', [ProfileController::class, 'updateColleague'])
+        ->name('colleague.update');
+
+    Route::delete('/colleagues/{user}', [ProfileController::class, 'destroyColleague'])
+        ->name('colleague.destroy');
 
 });

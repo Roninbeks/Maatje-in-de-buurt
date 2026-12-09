@@ -2,6 +2,7 @@
 import DashboardLayout from '@/pages/ui/DashboardLayout.vue';
 import {router, usePage, useForm} from '@inertiajs/vue3';
 import {computed, reactive, ref} from 'vue';
+import { Pencil, Trash2 } from 'lucide-vue-next';
 
 import {Button} from '@/components/ui/button';
 import {
@@ -29,6 +30,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
@@ -71,6 +83,17 @@ const colleagueForm = useForm({
   email: '',
 });
 
+const showEditModal = ref(false);
+const editingUser = ref(null);
+
+const showDeleteDialog = ref(false);
+const deletingUser = ref(null);
+
+const editForm = useForm({
+  name: '',
+  email: '',
+});
+
 function roleLabel(roleName) {
   const labels = {
     teamleader: 'Teamleider',
@@ -101,6 +124,49 @@ function closeCreateModal() {
   temporaryPassword.value = null;
   colleagueForm.reset();
   colleagueForm.clearErrors();
+}
+
+function canManageUser(user) {
+  return (
+      isTeamleader.value &&
+      Number(user.id) !== Number(currentUserId) &&
+      ['teamleader', 'colleague'].includes(user.role?.name)
+  );
+}
+
+function openEditModal(user) {
+  editingUser.value = user;
+
+  editForm.name = user.name;
+  editForm.email = user.email;
+
+  showEditModal.value = true;
+}
+
+function updateColleague() {
+  editForm.put(`/colleagues/${editingUser.value.id}`, {
+    preserveScroll: true,
+    onSuccess: () => {
+      showEditModal.value = false;
+      editingUser.value = null;
+      editForm.reset();
+    },
+  });
+}
+
+function confirmDelete(user) {
+  deletingUser.value = user;
+  showDeleteDialog.value = true;
+}
+
+function deleteColleague() {
+  router.delete(`/colleagues/${deletingUser.value.id}`, {
+    preserveScroll: true,
+    onSuccess: () => {
+      showDeleteDialog.value = false;
+      deletingUser.value = null;
+    },
+  });
 }
 
 function saveRoles() {
@@ -162,6 +228,7 @@ function saveRoles() {
               <TableHead>Naam</TableHead>
               <TableHead>E-mail</TableHead>
               <TableHead>Rol</TableHead>
+              <TableHead v-if="isTeamleader" class="w-[1%] whitespace-nowrap text-right">Acties</TableHead>
             </TableRow>
           </TableHeader>
 
@@ -209,11 +276,36 @@ function saveRoles() {
                     {{ roleLabel(user.role?.name) }}
                 </span>
               </TableCell>
+              <TableCell v-if="isTeamleader" class="w-[1%] whitespace-nowrap">
+                <div v-if="canManageUser(user)" class="flex items-center justify-end gap-2">
+                  <Button
+                      variant="outline"
+                      size="icon"
+                      title="Bewerken"
+                      aria-label="Bewerken"
+                      @click="openEditModal(user)"
+                  >
+                    <Pencil class="h-4 w-4" />
+                  </Button>
+
+                  <Button
+                      variant="destructive"
+                      size="icon"
+                      title="Verwijderen"
+                      aria-label="Verwijderen"
+                      @click="confirmDelete(user)"
+                  >
+                    <Trash2 class="h-4 w-4" />
+                  </Button>
+                </div>
+
+                <span v-else-if="canManageUser(user)" class="text-muted-foreground">—</span>
+              </TableCell>
             </TableRow>
 
             <TableRow v-if="!users.length">
               <TableCell
-                  colspan="3"
+                  :colspan="isTeamleader ? 4 : 3"
                   class="h-24 text-center text-muted-foreground"
               >
                 Geen gebruikers gevonden.
@@ -269,6 +361,26 @@ function saveRoles() {
             >
               {{ roleLabel(user.role?.name) }}
             </p>
+          </div>
+          <div
+              v-if="canManageUser(user)"
+              class="flex gap-2 border-t pt-3"
+          >
+            <Button
+                variant="outline"
+                class="flex-1"
+                @click="openEditModal(user)"
+            >
+              Bewerken
+            </Button>
+
+            <Button
+                variant="destructive"
+                class="flex-1"
+                @click="confirmDelete(user)"
+            >
+              Verwijderen
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -407,6 +519,83 @@ function saveRoles() {
         </div>
       </DialogContent>
     </Dialog>
+
+    <Dialog v-model:open="showEditModal">
+      <DialogContent class="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Collega bewerken</DialogTitle>
+          <DialogDescription>
+            Pas de naam en het e-mailadres van deze collega aan.
+          </DialogDescription>
+        </DialogHeader>
+
+        <form @submit.prevent="updateColleague" class="space-y-4">
+          <div class="space-y-2">
+            <Label for="edit-name">Naam</Label>
+            <Input
+                id="edit-name"
+                v-model="editForm.name"
+                placeholder="Naam van de collega"
+                required
+            />
+            <p v-if="editForm.errors.name" class="text-sm text-destructive">
+              {{ editForm.errors.name }}
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <Label for="edit-email">E-mailadres</Label>
+            <Input
+                id="edit-email"
+                v-model="editForm.email"
+                type="email"
+                placeholder="naam@example.nl"
+                required
+            />
+            <p v-if="editForm.errors.email" class="text-sm text-destructive">
+              {{ editForm.errors.email }}
+            </p>
+          </div>
+
+          <DialogFooter>
+            <Button
+                type="button"
+                variant="outline"
+                @click="showEditModal = false"
+            >
+              Annuleren
+            </Button>
+
+            <Button type="submit" :disabled="editForm.processing">
+              {{ editForm.processing ? 'Opslaan...' : 'Wijzigingen opslaan' }}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+
+    <AlertDialog v-model:open="showDeleteDialog">
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Collega verwijderen?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Weet je zeker dat je
+            <strong>{{ deletingUser?.name }}</strong>
+            wilt verwijderen? Dit kan niet ongedaan worden gemaakt.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+
+        <AlertDialogFooter>
+          <AlertDialogCancel>Annuleren</AlertDialogCancel>
+          <AlertDialogAction
+              class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              @click="deleteColleague"
+          >
+            Verwijderen
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
 
   </div>
 </template>

@@ -53,7 +53,7 @@ class ProfileController extends Controller
         return redirect()->route('colleague');
     }
 
-    public function storeColleagues(Request $request)
+    public function createColleagues(Request $request)
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -75,4 +75,42 @@ class ProfileController extends Controller
             ->route('colleague')
             ->with('temporaryPassword', $temporaryPassword);
     }
+
+
+    public function updateColleague(Request $request, User $user)
+    {
+        abort_unless(auth()->user()->role?->name === 'teamleader', 403);
+        abort_if($user->id === auth()->id(), 403);
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
+        ]);
+
+        User::where('id', $user->id)
+            ->whereHas('role', function ($query) {
+                $query->whereIn('name', ['teamleader', 'colleague']);
+            })
+            ->update([
+                'name' => $request->name,
+                'email' => $request->email,
+            ]);
+
+        return redirect()->route('colleague');
+    }
+
+    public function destroyColleague(User $user)
+    {
+        abort_unless(auth()->user()->role?->name === 'teamleader', 403);
+        abort_if($user->id === auth()->id(), 403);
+
+        User::where('id', $user->id)
+            ->whereHas('role', function ($query) {
+                $query->whereIn('name', ['teamleader', 'colleague']);
+            })
+            ->delete();
+
+        return redirect()->route('colleague');
+    }
+
 }
