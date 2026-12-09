@@ -55,10 +55,7 @@ class ColleagueController extends Controller
 
     public function createColleagues(Request $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-        ]);
+        $validated = $request->validated();
 
         $role = Role::where('name', 'colleague')->first();
 
@@ -76,7 +73,6 @@ class ColleagueController extends Controller
             ->with('temporaryPassword', $temporaryPassword);
     }
 
-
     public function updateColleague(Request $request, User $user)
     {
         abort_unless(auth()->user()->role?->name === 'teamleader', 403);
@@ -84,7 +80,7 @@ class ColleagueController extends Controller
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
         ]);
 
         User::where('id', $user->id)
@@ -112,5 +108,4 @@ class ColleagueController extends Controller
 
         return redirect()->route('colleague');
     }
-
 }
