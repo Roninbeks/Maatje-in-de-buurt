@@ -19,10 +19,6 @@ Route::inertia('/dashboard', 'Dashboard')
 Route::inertia('/', 'Welcome')
     ->name('Welcome');
 
-Route::inertia('/profile', 'Profile')
-    ->middleware('auth')
-    ->name('Profile');
-
 Route::middleware(['auth', 'role:teamleader|colleague'])->group(function () {
 
     Route::inertia('/colleagues', 'profile/colleague', [
