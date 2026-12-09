@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label'
 const props = defineProps({
     name: String,
     email: String,
-});
+})
 
 const form = useForm({
     name: props.name || '',
@@ -102,14 +102,8 @@ const submit = () => {
                     />
                 </div>
 
-                <Button
-                    type="submit"
-                    class="w-full"
-                    :disabled="form.processing"
-                >
-                    {{
-                        form.processing ? 'Bezig...' : 'Volgende'
-                    }}
+                <Button type="submit" class="w-full" :disabled="form.processing">
+                    {{ form.processing ? 'Bezig...' : 'Volgende' }}
                 </Button>
             </form>
 

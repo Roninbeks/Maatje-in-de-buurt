@@ -1,43 +1,39 @@
 <script setup>
-import { useForm, Head, Link } from '@inertiajs/vue3';
+import { useForm, Head, Link } from '@inertiajs/vue3'
 
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from '@/components/ui/select';
+} from '@/components/ui/select'
 
 const props = defineProps({
     name: String,
     email: String,
-});
+})
 
-const hobbies = ['Voetbal', 'Tennis', 'Golf', 'Wandelen', 'Lezen'];
+const hobbies = ['Voetbal', 'Tennis', 'Golf', 'Wandelen', 'Lezen']
 
 const form = useForm({
     hobby: '',
-});
+})
 
 const submit = () => {
-    form.post('/register/complete');
-};
+    form.post('/register/complete')
+}
 </script>
 
 <template>
     <Head title="Aanvullende gegevens" />
 
     <div class="flex min-h-screen items-center justify-center bg-muted/40 px-4">
-        <div
-            class="w-full max-w-md space-y-6 rounded-xl border bg-background p-8 shadow-sm"
-        >
+        <div class="w-full max-w-md space-y-6 rounded-xl border bg-background p-8 shadow-sm">
             <div class="space-y-2 text-center">
-                <h1 class="text-2xl font-bold tracking-tight">
-                    Aanvullende informatie
-                </h1>
+                <h1 class="text-2xl font-bold tracking-tight">Aanvullende informatie</h1>
 
                 <p class="text-sm text-muted-foreground">
                     Kies een hobby om je profiel aan te vullen.
@@ -62,11 +58,7 @@ const submit = () => {
                         </SelectTrigger>
 
                         <SelectContent>
-                            <SelectItem
-                                v-for="hobby in hobbies"
-                                :key="hobby"
-                                :value="hobby"
-                            >
+                            <SelectItem v-for="hobby in hobbies" :key="hobby" :value="hobby">
                                 {{ hobby }}
                             </SelectItem>
                         </SelectContent>
@@ -77,11 +69,7 @@ const submit = () => {
                     Gekozen hobby: <span class="font-medium">{{ form.hobby }}</span>
                 </p>
 
-                <Button
-                    type="submit"
-                    class="w-full"
-                    :disabled="form.processing || !form.hobby"
-                >
+                <Button type="submit" class="w-full" :disabled="form.processing || !form.hobby">
                     {{ form.processing ? 'Account aanmaken...' : 'Registreren' }}
                 </Button>
 
