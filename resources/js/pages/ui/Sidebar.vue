@@ -10,7 +10,6 @@ import {
     SidebarHeader,
     SidebarFooter,
     SidebarGroup,
-    SidebarGroupLabel,
     SidebarMenu,
     SidebarMenuItem,
     SidebarMenuButton,
@@ -22,12 +21,37 @@ const page = usePage()
 const user = computed(() => page.props.auth?.user)
 
 const navigationItems = [
-    { title: 'Dashboard', href: '/dashboard', icon: Home },
-    { title: 'Mijn profiel', href: '/profile', icon: User },
-    { title: 'Gebruikers', href: '/users', icon: Users },
-    { title: 'Collegas', href: '/colleagues', icon: Users },
-    { title: 'Instellingen', href: '/settings', icon: Settings },
+    {
+        title: 'Dashboard',
+        href: '/dashboard',
+        icon: Home,
+        roles: ['teamleader', 'colleague', 'buddy', 'requester'],
+    },
+    {
+        title: 'Mijn profiel',
+        href: '/profile',
+        icon: User,
+        roles: ['teamleader', 'colleague', 'buddy', 'requester'],
+    },
+    {
+        title: "Collega's",
+        href: '/colleagues',
+        icon: Users,
+        roles: ['teamleader', 'colleague'],
+    },
+    {
+        title: 'Instellingen',
+        href: '/settings',
+        icon: Settings,
+        roles: ['teamleader'],
+    },
 ]
+
+const filteredNavigationItems = computed(() => {
+    const roles = user.value?.roles ?? []
+
+    return navigationItems.filter((item) => item.roles.some((role) => roles.includes(role)))
+})
 
 const isActive = (href) => {
     return page.url === href || page.url.startsWith(href + '/')
@@ -59,7 +83,7 @@ const logout = () => {
         <SidebarContent>
             <SidebarGroup>
                 <SidebarMenu>
-                    <SidebarMenuItem v-for="item in navigationItems" :key="item.href">
+                    <SidebarMenuItem v-for="item in filteredNavigationItems" :key="item.href">
                         <SidebarMenuButton
                             as-child
                             :is-active="isActive(item.href)"

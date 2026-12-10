@@ -6,7 +6,6 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Spatie\Permission\Models\Role;
 
@@ -14,13 +13,6 @@ class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules;
 
-    /**
-     * Validate and create a newly registered user.
-     *
-     * @param  array<string, string>  $input
-     *
-     * @throws ValidationException|\Throwable
-     */
     public function create(array $input): User
     {
         Validator::make($input, [
@@ -36,17 +28,17 @@ class CreateNewUser implements CreatesNewUsers
             'role' => ['required', 'string', Rule::in(['buddy', 'requester'])],
         ])->validate();
 
-        $role = Role::whereIn('name', ['buddy', 'requester'])
-            ->where('name', $input['role'])
-            ->firstOrFail();
+        $role = Role::findByName($input['role'], 'web');
 
         $user = new User([
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => Hash::make($input['password']),
         ]);
-        $user->role()->associate($role);
+
         $user->save();
+
+        $user->assignRole($role);
 
         return $user;
     }
