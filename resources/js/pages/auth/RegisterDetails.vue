@@ -4,6 +4,8 @@ import { useForm, Head } from '@inertiajs/vue3'
 import { ChevronsUpDown } from '@lucide/vue'
 
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
     Select,
@@ -27,9 +29,17 @@ const props = defineProps({
 })
 
 const form = useForm({
+    phone_number: '',
+    birth_date: '',
+    address: '',
+    description: '',
     hobbies: [],
     region_id: '',
 })
+
+const today = new Date()
+today.setMinutes(today.getMinutes() - today.getTimezoneOffset())
+const maxBirthDate = today.toISOString().slice(0, 10)
 
 const hobbiesOpen = ref(false)
 
@@ -70,6 +80,74 @@ const submit = () => {
             </div>
 
             <form @submit.prevent="submit" class="space-y-4">
+                <div class="space-y-2">
+                    <Label for="phone_number">Telefoonnummer</Label>
+                    <Input
+                        id="phone_number"
+                        v-model="form.phone_number"
+                        type="tel"
+                        placeholder="Bijvoorbeeld 06 12345678"
+                        autocomplete="tel"
+                        required
+                        maxlength="25"
+                        pattern="(?:0[1-9]|(?:\+31|0031)[ .()-]?[1-9])(?:[ .()-]?[0-9]){8}"
+                        title="Vul een Nederlands telefoonnummer in, bijvoorbeeld 06 12345678 of +31 6 12345678."
+                        :aria-invalid="!!form.errors.phone_number"
+                    />
+                    <p class="text-sm text-muted-foreground">
+                        Gebruik een Nederlands nummer, bijvoorbeeld 06 12345678 of +31 6 12345678.
+                    </p>
+                    <p v-if="form.errors.phone_number" class="text-sm text-destructive">
+                        {{ form.errors.phone_number }}
+                    </p>
+                </div>
+
+                <div class="space-y-2">
+                    <Label for="birth_date">Geboortedatum</Label>
+                    <Input
+                        id="birth_date"
+                        v-model="form.birth_date"
+                        type="date"
+                        :max="maxBirthDate"
+                        required
+                        :aria-invalid="!!form.errors.birth_date"
+                    />
+                    <p v-if="form.errors.birth_date" class="text-sm text-destructive">
+                        {{ form.errors.birth_date }}
+                    </p>
+                </div>
+
+                <div class="space-y-2">
+                    <Label for="address">Adres</Label>
+                    <Input
+                        id="address"
+                        v-model="form.address"
+                        type="text"
+                        placeholder="Straat, huisnummer, postcode en plaats"
+                        autocomplete="street-address"
+                        required
+                        :aria-invalid="!!form.errors.address"
+                    />
+                    <p v-if="form.errors.address" class="text-sm text-destructive">
+                        {{ form.errors.address }}
+                    </p>
+                </div>
+
+                <div class="space-y-2">
+                    <Label for="description">Beschrijving</Label>
+                    <textarea
+                        id="description"
+                        v-model="form.description"
+                        rows="4"
+                        placeholder="Vertel iets over jezelf"
+                        class="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        :aria-invalid="!!form.errors.description"
+                    ></textarea>
+                    <p v-if="form.errors.description" class="text-sm text-destructive">
+                        {{ form.errors.description }}
+                    </p>
+                </div>
+
                 <fieldset class="space-y-2">
                     <legend class="text-sm font-medium">Hobby's</legend>
                     <Popover v-model:open="hobbiesOpen">
@@ -157,7 +235,14 @@ const submit = () => {
                 <Button
                     type="submit"
                     class="w-full"
-                    :disabled="form.processing || !form.region_id || !form.hobbies.length"
+                    :disabled="
+                        form.processing ||
+                        !form.phone_number ||
+                        !form.birth_date ||
+                        !form.address ||
+                        !form.region_id ||
+                        !form.hobbies.length
+                    "
                 >
                     {{ form.processing ? 'Bezig...' : 'Profiel afronden' }}
                 </Button>
