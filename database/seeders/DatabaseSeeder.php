@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RegionSeeder::class,
+            RoleSeeder::class,
             HobbySeeder::class,
         ]);
         // User::factory(10)->create();
@@ -26,6 +27,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => Hash::make('password'),
+            'role_id' => '1',
         ]);
     }
 }
