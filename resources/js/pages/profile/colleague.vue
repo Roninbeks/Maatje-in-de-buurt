@@ -232,7 +232,7 @@ function saveRoles() {
 
                             <TableCell>
                                 <Select
-                                    v-if="isTeamleader && user.id !== currentUserId"
+                                    v-if="isTeamleader && Number(user.id) !== Number(currentUserId)"
                                     :model-value="String(roleIds[user.id])"
                                     @update:model-value="
                                         (value) => (roleIds[user.id] = Number(value))
@@ -319,7 +319,7 @@ function saveRoles() {
                         <Label>Rol</Label>
 
                         <Select
-                            v-if="isTeamleader && user.id !== currentUserId"
+                            v-if="isTeamleader && Number(user.id) !== Number(currentUserId)"
                             :model-value="String(roleIds[user.id])"
                             @update:model-value="(value) => (roleIds[user.id] = Number(value))"
                         >

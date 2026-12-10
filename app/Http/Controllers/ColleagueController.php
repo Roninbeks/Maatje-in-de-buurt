@@ -29,6 +29,8 @@ class ColleagueController extends Controller
 
     public function storeRoles(Request $request)
     {
+        abort_unless(auth()->user()->role?->name === 'teamleader', 403);
+
         $correctRoleId = Role::whereIn('name', ['teamleader', 'colleague'])
             ->pluck('id')
             ->toArray();
