@@ -39,7 +39,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => fn() => $request->user()
+                'user' => fn () => $request->user()
                     ? [
                         'id' => $request->user()->id,
                         'name' => $request->user()->name,
@@ -49,7 +49,7 @@ class HandleInertiaRequests extends Middleware
                     : null,
             ],
             'flash' => [
-                'temporaryPassword' => fn() => $request->session()->get('temporaryPassword'),
+                'temporaryPassword' => fn () => $request->session()->get('temporaryPassword'),
             ],
         ];
     }

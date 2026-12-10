@@ -1,15 +1,8 @@
 <script setup>
-import {computed} from 'vue'
-import {Link, usePage, router} from '@inertiajs/vue3'
+import { computed } from 'vue'
+import { Link, usePage, router } from '@inertiajs/vue3'
 
-import {
-    Home,
-    User,
-    Settings,
-    LogOut,
-    Users,
-    Heart,
-} from 'lucide-vue-next'
+import { Home, User, Settings, LogOut, Users, Heart } from 'lucide-vue-next'
 
 import {
     Sidebar,
@@ -41,7 +34,7 @@ const navigationItems = [
         roles: ['teamleader', 'colleague', 'buddy', 'requester'],
     },
     {
-        title: 'Collega\'s',
+        title: "Collega's",
         href: '/colleagues',
         icon: Users,
         roles: ['teamleader', 'colleague'],
@@ -57,9 +50,7 @@ const navigationItems = [
 const filteredNavigationItems = computed(() => {
     const roles = user.value?.roles ?? []
 
-    return navigationItems.filter(item =>
-        item.roles.some(role => roles.includes(role))
-    )
+    return navigationItems.filter((item) => item.roles.some((role) => roles.includes(role)))
 })
 
 const isActive = (href) => {
@@ -71,7 +62,6 @@ const logout = () => {
 }
 </script>
 
-
 <template>
     <Sidebar collapsible="icon">
         <SidebarHeader>
@@ -79,7 +69,7 @@ const logout = () => {
                 <div
                     class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"
                 >
-                    <Heart class="h-5 w-5"/>
+                    <Heart class="h-5 w-5" />
                 </div>
 
                 <div class="flex flex-col group-data-[collapsible=icon]:hidden">
@@ -88,7 +78,7 @@ const logout = () => {
             </div>
         </SidebarHeader>
 
-        <SidebarSeparator/>
+        <SidebarSeparator />
 
         <SidebarContent>
             <SidebarGroup>
@@ -100,7 +90,7 @@ const logout = () => {
                             :tooltip="item.title"
                         >
                             <Link :href="item.href">
-                                <component :is="item.icon" class="w-6 h-6"/>
+                                <component :is="item.icon" class="w-6 h-6" />
                                 <span class="text-lg font-medium">{{ item.title }}</span>
                             </Link>
                         </SidebarMenuButton>
@@ -110,7 +100,7 @@ const logout = () => {
         </SidebarContent>
 
         <SidebarFooter>
-            <SidebarSeparator/>
+            <SidebarSeparator />
 
             <div
                 v-if="user"
@@ -140,7 +130,7 @@ const logout = () => {
                         tooltip="Uitloggen"
                         class="text-destructive hover:text-destructive"
                     >
-                        <LogOut/>
+                        <LogOut />
                         <span>Uitloggen</span>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
