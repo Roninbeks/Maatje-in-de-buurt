@@ -55,7 +55,10 @@ class ColleagueController extends Controller
 
     public function createColleagues(Request $request)
     {
-        $validated = $request->validated();
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+        ]);
 
         $role = Role::where('name', 'colleague')->first();
 
