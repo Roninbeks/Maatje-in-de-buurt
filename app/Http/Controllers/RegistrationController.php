@@ -42,10 +42,11 @@ class RegistrationController extends Controller
         ]);
 
         DB::transaction(function () use ($user, $validated): void {
-            $participant = Participant::firstOrCreate(['user_id' => $user->id]);
-            $participant->update([
-                'region_id' => $validated['region_id'],
-            ]);
+            $participant = Participant::updateOrCreate(
+                ['user_id' => $user->id],
+                ['region_id' => $validated['region_id']]
+            );
+
             $participant->hobbies()->sync($validated['hobbies']);
         });
 

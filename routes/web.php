@@ -35,4 +35,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('/profile/hobbies', [ProfileController::class, 'updateHobbies'])
         ->name('profile.hobbies.update');
+
+    Route::post('/profile/regions', [ProfileController::class, 'updateRegion'])
+        ->name('profile.regions.update');
 });

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Hobby;
+use App\Models\Region;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -13,7 +14,6 @@ class ProfileController extends Controller
     public function show(): Response
     {
         $user = auth()->user();
-
         $participant = $user->participant;
 
         return Inertia::render('Profile', [
@@ -27,6 +27,14 @@ class ProfileController extends Controller
                     ->map(fn ($id) => (int) $id)
                     ->toArray()
                 : [],
+
+            'regions' => Region::query()
+                ->orderBy('name')
+                ->get(['id', 'name']),
+
+            'selectedRegionId' => $participant
+                ? $participant->region_id
+                : null,
 
             'hasParticipant' => $participant !== null,
         ]);
@@ -54,5 +62,26 @@ class ProfileController extends Controller
         $participant->hobbies()->sync($validated['hobbies']);
 
         return back()->with('success', "Je hobby's zijn bijgewerkt!");
+    }
+
+    public function updateRegion(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'region_id' => ['required', 'integer', 'exists:regions,id'],
+        ]);
+
+        $participant = $request->user()->participant;
+
+        if (! $participant) {
+            return back()->withErrors([
+                'region_id' => 'Er is geen deelnemersprofiel gekoppeld aan je account.',
+            ]);
+        }
+
+        $participant->update([
+            'region_id' => $validated['region_id'],
+        ]);
+
+        return back()->with('success', 'Je regio is bijgewerkt!');
     }
 }

@@ -20,6 +20,7 @@ const page = usePage()
 
 const user = computed(() => page.props.auth.user)
 const hobbies = computed(() => page.props.hobbies ?? [])
+const regions = computed(() => page.props.regions ?? [])
 
 const hobbiesOpen = ref(false)
 
@@ -31,6 +32,10 @@ const passwordForm = useForm({
 
 const hobbiesForm = useForm({
     hobbies: [...(page.props.selectedHobbyIds ?? [])],
+})
+
+const regionForm = useForm({
+    region_id: page.props.selectedRegionId ?? '',
 })
 
 const initials = computed(() =>
@@ -92,6 +97,26 @@ const updateHobbies = () => {
         },
     })
 }
+
+const updateRegion = () => {
+    regionForm.post('/profile/regions', {
+        preserveScroll: true,
+
+        onSuccess: () => {
+            toast.success('Regio succesvol bijgewerkt!', {
+                description: 'Je profiel is bijgewerkt.',
+            })
+        },
+
+        onError: (errors) => {
+            Object.values(errors).forEach((message) => {
+                toast.error('Er is iets misgegaan!', {
+                    description: message,
+                })
+            })
+        },
+    })
+}
 </script>
 
 <template>
@@ -142,7 +167,7 @@ const updateHobbies = () => {
 
         <Card class="mx-auto w-full max-w-md">
             <CardHeader>
-                <CardTitle> Mijn hobby's </CardTitle>
+                <CardTitle> Mijn hobby's</CardTitle>
 
                 <p class="text-sm text-muted-foreground">Selecteer een of meer hobby's.</p>
             </CardHeader>
@@ -210,9 +235,56 @@ const updateHobbies = () => {
             </CardContent>
         </Card>
 
+        <!-- Mijn regio -->
         <Card class="mx-auto w-full max-w-md">
             <CardHeader>
-                <CardTitle> Wachtwoord wijzigen </CardTitle>
+                <CardTitle>Mijn regio</CardTitle>
+
+                <p class="text-sm text-muted-foreground">
+                    Selecteer de regio waarin je actief bent.
+                </p>
+            </CardHeader>
+
+            <CardContent>
+                <div v-if="!page.props.hasParticipant" class="text-sm text-destructive">
+                    Er is geen deelnemersprofiel gekoppeld aan je account.
+                </div>
+
+                <form v-else @submit.prevent="updateRegion" class="space-y-4">
+                    <div class="space-y-2">
+                        <Label for="region">Regio</Label>
+
+                        <select
+                            id="region"
+                            v-model="regionForm.region_id"
+                            class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        >
+                            <option value="" disabled>Selecteer een regio</option>
+
+                            <option v-for="region in regions" :key="region.id" :value="region.id">
+                                {{ region.name }}
+                            </option>
+                        </select>
+
+                        <p v-if="regionForm.errors.region_id" class="text-sm text-destructive">
+                            {{ regionForm.errors.region_id }}
+                        </p>
+                    </div>
+
+                    <Button
+                        type="submit"
+                        class="w-full"
+                        :disabled="regionForm.processing || !regions.length"
+                    >
+                        {{ regionForm.processing ? 'Opslaan...' : 'Regio opslaan' }}
+                    </Button>
+                </form>
+            </CardContent>
+        </Card>
+
+        <Card class="mx-auto w-full max-w-md">
+            <CardHeader>
+                <CardTitle> Wachtwoord wijzigen</CardTitle>
 
                 <p class="text-sm text-muted-foreground">Wijzig hieronder je huidige wachtwoord.</p>
             </CardHeader>
