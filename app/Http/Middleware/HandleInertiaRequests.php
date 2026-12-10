@@ -41,6 +41,9 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'flash' => [
+                'temporaryPassword' => fn () => $request->session()->get('temporaryPassword'),
+            ],
         ];
     }
 }
