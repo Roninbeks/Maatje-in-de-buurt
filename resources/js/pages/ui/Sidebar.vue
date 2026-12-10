@@ -1,8 +1,15 @@
 <script setup>
-import { computed } from 'vue'
-import { Link, usePage, router } from '@inertiajs/vue3'
+import {computed} from 'vue'
+import {Link, usePage, router} from '@inertiajs/vue3'
 
-import { Home, User, Settings, LogOut, Users, Heart } from 'lucide-vue-next'
+import {
+    Home,
+    User,
+    Settings,
+    LogOut,
+    Users,
+    Heart,
+} from 'lucide-vue-next'
 
 import {
     Sidebar,
@@ -10,7 +17,6 @@ import {
     SidebarHeader,
     SidebarFooter,
     SidebarGroup,
-    SidebarGroupLabel,
     SidebarMenu,
     SidebarMenuItem,
     SidebarMenuButton,
@@ -22,12 +28,39 @@ const page = usePage()
 const user = computed(() => page.props.auth?.user)
 
 const navigationItems = [
-    { title: 'Dashboard', href: '/dashboard', icon: Home },
-    { title: 'Mijn profiel', href: '/profile', icon: User },
-    { title: 'Gebruikers', href: '/users', icon: Users },
-    { title: 'Collegas', href: '/colleagues', icon: Users },
-    { title: 'Instellingen', href: '/settings', icon: Settings },
+    {
+        title: 'Dashboard',
+        href: '/dashboard',
+        icon: Home,
+        roles: ['teamleader', 'colleague', 'buddy', 'requester'],
+    },
+    {
+        title: 'Mijn profiel',
+        href: '/profile',
+        icon: User,
+        roles: ['teamleader', 'colleague', 'buddy', 'requester'],
+    },
+    {
+        title: 'Collega\'s',
+        href: '/colleagues',
+        icon: Users,
+        roles: ['teamleader', 'colleague'],
+    },
+    {
+        title: 'Instellingen',
+        href: '/settings',
+        icon: Settings,
+        roles: ['teamleader'],
+    },
 ]
+
+const filteredNavigationItems = computed(() => {
+    const roles = user.value?.roles ?? []
+
+    return navigationItems.filter(item =>
+        item.roles.some(role => roles.includes(role))
+    )
+})
 
 const isActive = (href) => {
     return page.url === href || page.url.startsWith(href + '/')
@@ -38,6 +71,7 @@ const logout = () => {
 }
 </script>
 
+
 <template>
     <Sidebar collapsible="icon">
         <SidebarHeader>
@@ -45,7 +79,7 @@ const logout = () => {
                 <div
                     class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"
                 >
-                    <Heart class="h-5 w-5" />
+                    <Heart class="h-5 w-5"/>
                 </div>
 
                 <div class="flex flex-col group-data-[collapsible=icon]:hidden">
@@ -54,19 +88,19 @@ const logout = () => {
             </div>
         </SidebarHeader>
 
-        <SidebarSeparator />
+        <SidebarSeparator/>
 
         <SidebarContent>
             <SidebarGroup>
                 <SidebarMenu>
-                    <SidebarMenuItem v-for="item in navigationItems" :key="item.href">
+                    <SidebarMenuItem v-for="item in filteredNavigationItems" :key="item.href">
                         <SidebarMenuButton
                             as-child
                             :is-active="isActive(item.href)"
                             :tooltip="item.title"
                         >
                             <Link :href="item.href">
-                                <component :is="item.icon" class="w-6 h-6" />
+                                <component :is="item.icon" class="w-6 h-6"/>
                                 <span class="text-lg font-medium">{{ item.title }}</span>
                             </Link>
                         </SidebarMenuButton>
@@ -76,7 +110,7 @@ const logout = () => {
         </SidebarContent>
 
         <SidebarFooter>
-            <SidebarSeparator />
+            <SidebarSeparator/>
 
             <div
                 v-if="user"
@@ -106,7 +140,7 @@ const logout = () => {
                         tooltip="Uitloggen"
                         class="text-destructive hover:text-destructive"
                     >
-                        <LogOut />
+                        <LogOut/>
                         <span>Uitloggen</span>
                     </SidebarMenuButton>
                 </SidebarMenuItem>

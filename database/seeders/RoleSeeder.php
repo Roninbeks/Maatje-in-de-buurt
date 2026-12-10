@@ -3,24 +3,29 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RoleSeeder extends Seeder
 {
     public function run(): void
     {
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+
         $roles = [
-            1 => 'teamleader',
-            2 => 'colleague',
-            3 => 'buddy',
-            4 => 'requester',
+            'teamleader',
+            'colleague',
+            'buddy',
+            'requester',
         ];
 
-        foreach ($roles as $id => $name) {
-            DB::table('roles')->updateOrInsert(
-                ['id' => $id],
-                ['name' => $name]
-            );
+        foreach ($roles as $name) {
+            Role::firstOrCreate([
+                'name' => $name,
+                'guard_name' => 'web',
+            ]);
         }
+
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
     }
 }
