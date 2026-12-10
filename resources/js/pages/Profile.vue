@@ -20,6 +20,16 @@ const page = usePage()
 
 const user = computed(() => page.props.auth.user)
 const hobbies = computed(() => page.props.hobbies ?? [])
+const roleLabel = computed(() => {
+    const labels = {
+        buddy: 'Buddy',
+        requester: 'Hulpvrager',
+        teamleader: 'Teamleider',
+        colleague: 'Collega',
+    }
+
+    return labels[page.props.role] ?? page.props.role ?? null
+})
 
 const hobbiesOpen = ref(false)
 
@@ -136,6 +146,12 @@ const updateHobbies = () => {
                     <Label for="email"> E-mailadres </Label>
 
                     <Input id="email" :model-value="user.email" readonly />
+                </div>
+
+                <div v-if="roleLabel" class="space-y-2">
+                    <Label for="role">Rol</Label>
+
+                    <Input id="role" :model-value="roleLabel" disabled />
                 </div>
             </CardContent>
         </Card>
