@@ -29,7 +29,9 @@ const roleLabel = computed(() => {
         colleague: 'Collega',
     }
 
-    return labels[page.props.role] ?? page.props.role ?? null
+    const role = user.value?.roles?.[0]
+
+    return labels[role] ?? role ?? null
 })
 
 const hobbiesOpen = ref(false)

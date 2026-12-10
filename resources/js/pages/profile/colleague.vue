@@ -56,11 +56,10 @@ const users = page.props.users
 const roles = page.props.roles
 const currentUserId = page.props.auth.user.id
 
-const teamleaderRole = roles.find((role) => role.name === 'teamleader')
-
-const isTeamleader = computed(
-    () => teamleaderRole && Number(page.props.auth.user.role_id) === Number(teamleaderRole.id),
+const isTeamleader = computed(() =>
+    page.props.auth.user.roles?.includes('teamleader')
 )
+
 const showCreateModal = ref(false)
 const temporaryPassword = ref(null)
 const saving = ref(false)
