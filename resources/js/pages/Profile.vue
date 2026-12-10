@@ -34,6 +34,12 @@ const roleLabel = computed(() => {
     return labels[role] ?? role ?? null
 })
 
+const hasParticipantProfile = computed(() => {
+    const roles = user.value?.roles ?? []
+
+    return roles.includes('buddy') || roles.includes('requester')
+})
+
 const hobbiesOpen = ref(false)
 
 const passwordForm = useForm({
@@ -183,7 +189,7 @@ const updateRegion = () => {
             </CardContent>
         </Card>
 
-        <Card class="mx-auto w-full max-w-md">
+        <Card v-if="hasParticipantProfile" class="mx-auto w-full max-w-md">
             <CardHeader>
                 <CardTitle> Mijn hobby's</CardTitle>
 
@@ -191,11 +197,7 @@ const updateRegion = () => {
             </CardHeader>
 
             <CardContent>
-                <div v-if="!page.props.hasParticipant" class="text-sm text-destructive">
-                    Er is geen deelnemersprofiel gekoppeld aan je account.
-                </div>
-
-                <form v-else @submit.prevent="updateHobbies" class="space-y-4">
+                <form @submit.prevent="updateHobbies" class="space-y-4">
                     <Popover v-model:open="hobbiesOpen">
                         <PopoverTrigger as-child>
                             <Button
@@ -254,7 +256,7 @@ const updateRegion = () => {
         </Card>
 
         <!-- Mijn regio -->
-        <Card class="mx-auto w-full max-w-md">
+        <Card v-if="hasParticipantProfile" class="mx-auto w-full max-w-md">
             <CardHeader>
                 <CardTitle>Mijn regio</CardTitle>
 
@@ -264,11 +266,7 @@ const updateRegion = () => {
             </CardHeader>
 
             <CardContent>
-                <div v-if="!page.props.hasParticipant" class="text-sm text-destructive">
-                    Er is geen deelnemersprofiel gekoppeld aan je account.
-                </div>
-
-                <form v-else @submit.prevent="updateRegion" class="space-y-4">
+                <form @submit.prevent="updateRegion" class="space-y-4">
                     <div class="space-y-2">
                         <Label for="region">Regio</Label>
 

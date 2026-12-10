@@ -56,21 +56,14 @@ const users = page.props.users
 const roles = page.props.roles
 const currentUserId = page.props.auth.user.id
 
-const isTeamleader = computed(() =>
-    page.props.auth.user.roles?.includes('teamleader')
-)
+const isTeamleader = computed(() => page.props.auth.user.roles?.includes('teamleader'))
 
 const showCreateModal = ref(false)
 const temporaryPassword = ref(null)
 const saving = ref(false)
 
 const roleIds = reactive(
-    Object.fromEntries(
-        users.map((user) => [
-            user.id,
-            Number(user.roles?.[0]?.id ?? 0),
-        ])
-    )
+    Object.fromEntries(users.map((user) => [user.id, Number(user.roles?.[0]?.id ?? 0)])),
 )
 const colleagueForm = useForm({
     name: '',
