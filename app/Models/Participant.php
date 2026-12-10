@@ -32,4 +32,14 @@ class Participant extends Model
         return $this->belongsToMany(Hobby::class, 'participant_hobby')
             ->withTimestamps();
     }
+
+    public function helpSeekerMatches()
+    {
+        return $this->hasMany(ParticipantMatch::class, 'help_seeker_id');
+    }
+
+    public function buddyMatches()
+    {
+        return $this->hasMany(ParticipantMatch::class, 'buddy_id');
+    }
 }
