@@ -56,17 +56,22 @@ const users = page.props.users
 const roles = page.props.roles
 const currentUserId = page.props.auth.user.id
 
-const teamleaderRole = roles.find((role) => role.name === 'teamleader')
-
-const isTeamleader = computed(
-    () => teamleaderRole && Number(page.props.auth.user.role_id) === Number(teamleaderRole.id),
+const isTeamleader = computed(() =>
+    page.props.auth.user.roles?.includes('teamleader')
 )
+
 const showCreateModal = ref(false)
 const temporaryPassword = ref(null)
 const saving = ref(false)
 
-const roleIds = reactive(Object.fromEntries(users.map((user) => [user.id, Number(user.role_id)])))
-
+const roleIds = reactive(
+    Object.fromEntries(
+        users.map((user) => [
+            user.id,
+            Number(user.roles?.[0]?.id ?? 0),
+        ])
+    )
+)
 const colleagueForm = useForm({
     name: '',
     email: '',
@@ -118,7 +123,7 @@ function canManageUser(user) {
     return (
         isTeamleader.value &&
         Number(user.id) !== Number(currentUserId) &&
-        ['teamleader', 'colleague'].includes(user.role?.name)
+        ['teamleader', 'colleague'].includes(user.roles?.[0]?.name)
     )
 }
 
@@ -254,7 +259,7 @@ function saveRoles() {
                                 </Select>
 
                                 <span v-else class="block py-2 text-sm text-muted-foreground">
-                                    {{ roleLabel(user.role?.name) }}
+                                    {{ roleLabel(user.roles?.[0]?.name) }}
                                 </span>
                             </TableCell>
                             <TableCell v-if="isTeamleader" class="w-[1%] whitespace-nowrap">
