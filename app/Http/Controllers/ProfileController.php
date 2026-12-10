@@ -17,6 +17,7 @@ class ProfileController extends Controller
         $participant = $user->participant;
 
         return Inertia::render('Profile', [
+            'role' => $user->role?->name,
             'hobbies' => Hobby::query()
                 ->orderBy('name')
                 ->get(['id', 'name']),

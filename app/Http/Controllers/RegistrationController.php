@@ -46,7 +46,6 @@ class RegistrationController extends Controller
                 ['user_id' => $user->id],
                 ['region_id' => $validated['region_id']]
             );
-
             $participant->hobbies()->sync($validated['hobbies']);
         });
 

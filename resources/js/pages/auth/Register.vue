@@ -4,12 +4,14 @@ import { useForm, Head, Link } from '@inertiajs/vue3'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Card } from '@/components/ui/card'
 
 const form = useForm({
     name: '',
     email: '',
     password: '',
     password_confirmation: '',
+    role: '',
 })
 
 const submit = () => {
@@ -98,6 +100,46 @@ const submit = () => {
                         autocomplete="new-password"
                         required
                     />
+                </div>
+                <div class="space-y-2">
+                    <fieldset>
+                        <legend class="mb-2 text-sm font-medium">Ik wil me aanmelden als</legend>
+                        <Card class="flex-row gap-2 p-2">
+                            <label class="flex-1">
+                                <input
+                                    v-model="form.role"
+                                    class="peer sr-only"
+                                    type="radio"
+                                    name="role"
+                                    value="buddy"
+                                    required
+                                />
+                                <span
+                                    class="flex h-10 cursor-pointer items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"
+                                >
+                                    Buddy
+                                </span>
+                            </label>
+                            <label class="flex-1">
+                                <input
+                                    v-model="form.role"
+                                    class="peer sr-only"
+                                    type="radio"
+                                    name="role"
+                                    value="requester"
+                                    required
+                                />
+                                <span
+                                    class="flex h-10 cursor-pointer items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"
+                                >
+                                    Hulpvrager
+                                </span>
+                            </label>
+                        </Card>
+                    </fieldset>
+                    <p v-if="form.errors.role" class="text-sm text-destructive">
+                        {{ form.errors.role }}
+                    </p>
                 </div>
 
                 <Button type="submit" class="w-full" :disabled="form.processing">

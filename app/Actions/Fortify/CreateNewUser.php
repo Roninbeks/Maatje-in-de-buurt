@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
+use Spatie\Permission\Models\Role;
 
 class CreateNewUser implements CreatesNewUsers
 {
@@ -32,12 +33,21 @@ class CreateNewUser implements CreatesNewUsers
                 Rule::unique(User::class),
             ],
             'password' => $this->passwordRules(),
+            'role' => ['required', 'string', Rule::in(['buddy', 'requester'])],
         ])->validate();
 
-        return User::create([
+        $role = Role::whereIn('name', ['buddy', 'requester'])
+            ->where('name', $input['role'])
+            ->firstOrFail();
+
+        $user = new User([
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => Hash::make($input['password']),
         ]);
+        $user->role()->associate($role);
+        $user->save();
+
+        return $user;
     }
 }
