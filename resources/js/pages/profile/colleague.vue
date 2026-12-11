@@ -1,7 +1,7 @@
 <script setup>
 import DashboardLayout from '@/pages/ui/DashboardLayout.vue'
 import { router, usePage, useForm } from '@inertiajs/vue3'
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { Pencil, Trash2 } from 'lucide-vue-next'
 
 import { Button } from '@/components/ui/button'
@@ -52,7 +52,7 @@ defineOptions({
 })
 
 const page = usePage()
-const users = page.props.users
+const users = computed(() => page.props.users)
 const roles = page.props.roles
 const currentUserId = page.props.auth.user.id
 
@@ -62,8 +62,17 @@ const showCreateModal = ref(false)
 const temporaryPassword = ref(null)
 const saving = ref(false)
 
-const roleIds = reactive(
-    Object.fromEntries(users.map((user) => [user.id, Number(user.roles?.[0]?.id ?? 0)])),
+const roleIds = reactive({})
+watch(
+    users,
+    (currentUsers) => {
+        currentUsers.forEach((user) => {
+            if (!(user.id in roleIds)) {
+                roleIds[user.id] = Number(user.roles?.[0]?.id ?? 0)
+            }
+        })
+    },
+    { immediate: true },
 )
 const colleagueForm = useForm({
     name: '',
@@ -240,7 +249,7 @@ function saveRoles() {
                                         <SelectValue placeholder="Selecteer rol" />
                                     </SelectTrigger>
 
-                                    <SelectContent position="popper" class="z-[100]">
+                                    <SelectContent position="popper" class="z-100">
                                         <SelectItem
                                             v-for="role in roles"
                                             :key="role.id"
