@@ -15,7 +15,7 @@ defineProps({
     <SidebarProvider>
         <AppSidebar />
 
-        <main class="min-h-screen flex-1">
+        <main class="min-h-screen min-w-0 flex-1">
             <header class="flex h-14 items-center gap-4 border-b px-6">
                 <SidebarTrigger />
                 <h1 class="font-semibold">{{ title }}</h1>
